@@ -1,0 +1,36 @@
+<section class="section" id="{{ anchor_id or 'cta-form' }}">
+  <div class="container">
+    <div class="cta-box">
+      <h2 style="margin-top: 0;">{{ content.title }}</h2>
+      {% if content.subtitle %}<p style="color: var(--ink-muted);">{{ content.subtitle }}</p>{% endif %}
+      <form class="form-grid" action="/api/v1/leads" method="post">
+        <input type="hidden" name="source_slug" value="{{ page.slug if page is defined else '' }}">
+        <input class="hp-field" type="text" name="website_hp" tabindex="-1" autocomplete="off">
+        <div>
+          <label class="form-label" for="lead-name">Як до вас звертатися?</label>
+          <input id="lead-name" class="input" type="text" name="client_name" required placeholder="Олександр">
+        </div>
+        <div>
+          <label class="form-label" for="lead-contact">Telegram, телефон або email</label>
+          <input id="lead-contact" class="input" type="text" name="contact" required placeholder="@username або +380...">
+        </div>
+        {% if content.show_site_url_field %}
+        <div>
+          <label class="form-label" for="lead-site">Адреса сайту (необов'язково)</label>
+          <input id="lead-site" class="input" type="url" name="site_url" placeholder="https://vash-site.com.ua">
+        </div>
+        {% endif %}
+        <div>
+          <label class="form-label" for="lead-problem">Коротко опишіть задачу або проблему</label>
+          <textarea id="lead-problem" class="input" name="problem_description" rows="3" placeholder="Наприклад: сайт почав перенаправляти на чужі сторінки / потрібно перенести з Tilda..."></textarea>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+          <button class="btn btn-primary" type="submit">{{ content.submit_text }}</button>
+          {% if content.telegram_url %}
+          <a class="btn btn-secondary" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Або написати в Telegram</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set has_hero = blocks | selectattr("block_type", "equalto", "hero") | list | length > 0 %}
+  {% if not has_hero %}
+  <section class="hero">
+    <div class="container hero-inner">
+      <h1>{{ page.h1 }}</h1>
+    </div>
+  </section>
+  {% endif %}
+
+  {% for block in blocks %}
+    {% set content = block.content %}
+    {% set anchor_id = block.anchor_id %}
+    {% include block.template_path %}
+  {% endfor %}
+
+  {% if page.page_type == "home" and published_landings %}
+  <section class="section section-alt" id="services">
+    <div class="container">
+      <div class="section-header">
+        <h2>Готові рішення під конкретні болі бізнесу</h2>
+        <p>Оберіть вашу ситуацію — кожен напрямок має прозорий план дій і безболісний старт.</p>
+      </div>
+      <div class="grid-3">
+        {% for landing in published_landings %}
+        <article class="card">
+          <h3><a href="/{{ landing.slug }}">{{ landing.h1 }}</a></h3>
+          <p>{{ landing.seo_description }}</p>
+          <p style="margin-top: 14px;">
+            <a class="btn btn-secondary btn-sm" href="/{{ landing.slug }}">Детальніше →</a>
+          </p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

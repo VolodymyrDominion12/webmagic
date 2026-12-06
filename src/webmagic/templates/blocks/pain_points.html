@@ -1,0 +1,16 @@
+<section class="section"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
+    </div>
+    <div class="grid-3">
+      {% for item in content.items %}
+      <article class="card">
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

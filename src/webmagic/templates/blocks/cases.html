@@ -1,0 +1,19 @@
+<section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ content.title }}</h2>
+    </div>
+    <div class="grid-2">
+      {% for item in content.items %}
+      <article class="card">
+        <span class="metric-badge">{{ item.metric_badge }}</span>
+        <h3>{{ item.niche }}</h3>
+        <div class="case-diff">
+          <div class="case-before"><strong>Було:</strong> {{ item.before }}</div>
+          <div class="case-after"><strong>Стало:</strong> {{ item.after }}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

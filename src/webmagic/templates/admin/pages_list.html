@@ -1,0 +1,102 @@
+{% extends "admin/base.html" %}
+{% block title %}Лендінги — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Сторінки та лендінги</h1>
+</div>
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="panel">
+  <h2 style="margin-top: 0; font-size: 1.05rem;">Створити новий лендінг</h2>
+  <form action="/admin/pages" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row-2">
+      <div class="field">
+        <label for="new-title">Внутрішня назва</label>
+        <input id="new-title" class="input" type="text" name="internal_title" required placeholder="Лендінг: Перенесення з Tilda">
+      </div>
+      <div class="field">
+        <label for="new-slug">Slug (URL, латиниця)</label>
+        <input id="new-slug" class="input" type="text" name="slug" required placeholder="perenesennya-z-tilda">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="new-h1">Заголовок H1</label>
+        <input id="new-h1" class="input" type="text" name="h1" required placeholder="Безболісне перенесення сайту з Tilda без втрати SEO">
+      </div>
+      <div class="field">
+        <label for="new-seo-title">SEO Title (50–65 символів)</label>
+        <input id="new-seo-title" class="input" type="text" name="seo_title" required placeholder="Перенесення сайту з Tilda без втрати позицій | WebMagic">
+      </div>
+    </div>
+    <div class="field">
+      <label for="new-seo-desc">SEO Description (110–160 символів)</label>
+      <input id="new-seo-desc" class="input" type="text" name="seo_description" required placeholder="Перенесемо ваш сайт з Tilda на незалежну платформу зі збереженням URL, редиректів та позицій у Google.">
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="new-locale">Мова</label>
+        <select id="new-locale" name="locale">
+          <option value="uk" selected>uk (Українська)</option>
+          <option value="en">en (English)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="new-category">Категорія</label>
+        <select id="new-category" name="category">
+          <option value="rescue">rescue (Швидка допомога)</option>
+          <option value="audit">audit (Аудит)</option>
+          <option value="migration">migration (Перенесення)</option>
+          <option value="dev">dev (Доробка / Розробка)</option>
+          <option value="ai">ai (ШІ-рішення)</option>
+          <option value="support">support (Підтримка)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Створити чернетку та відкрити конструктор</button>
+  </form>
+</div>
+
+<div class="panel">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Назва</th>
+        <th>URL</th>
+        <th>Тип / Статус</th>
+        <th>Блоків</th>
+        <th>Дії</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pages %}
+      <tr>
+        <td>
+          <strong>{{ p.internal_title }}</strong><br>
+          <span style="color: var(--a-muted); font-size: 0.82rem;">{{ p.seo_title }}</span>
+        </td>
+        <td><code>/{{ p.slug }}</code> <small>({{ p.locale }})</small></td>
+        <td>
+          <span class="badge badge-{{ p.status }}">{{ p.status }}</span>
+          <small style="color: var(--a-muted);">{{ p.page_type }}</small>
+        </td>
+        <td>{{ p.blocks | length }}</td>
+        <td style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <a class="btn btn-sm btn-primary" href="/admin/pages/{{ p.id }}">Конструктор</a>
+          <a class="btn btn-sm" href="/admin/preview/{{ p.id }}" target="_blank">Прев'ю</a>
+          <form action="/admin/pages/{{ p.id }}/clone" method="post" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-sm" type="submit">Клонувати</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

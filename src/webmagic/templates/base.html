@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ seo.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ seo.title }}</title>
+  <meta name="description" content="{{ seo.description }}">
+  <meta name="robots" content="{{ seo.robots }}">
+  <link rel="canonical" href="{{ seo.canonical_url }}">
+  {% for link in seo.hreflang_links %}
+  <link rel="alternate" hreflang="{{ link.hreflang }}" href="{{ link.href }}">
+  {% endfor %}
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:locale" content="{{ seo.og_locale }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical_url }}">
+  <meta property="og:image" content="{{ seo.og_image_url }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo.title }}">
+  <meta name="twitter:description" content="{{ seo.description }}">
+  <meta name="twitter:image" content="{{ seo.og_image_url }}">
+
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script type="application/ld+json">{{ seo.json_ld_raw | safe }}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="/">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>{{ site_name }}</span>
+      </a>
+      <nav class="site-nav" aria-label="Головна навігація">
+        <a href="/#services">Послуги</a>
+        <a href="/likuvannya-sajtiv-vid-virusiv">Лікування вірусів</a>
+        <a class="btn btn-primary btn-sm" href="#cta-form">Отримати консультацію</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>{{ site_name }}</strong> — 15+ років веб-інженерії, підсиленої ШІ. Спокійні рішення без болючих перебудов.
+      </div>
+      <div>
+        <a href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a>
+        ·
+        <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

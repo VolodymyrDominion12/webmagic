@@ -1,0 +1,179 @@
+{% extends "admin/base.html" %}
+{% block title %}Конструктор: {{ page.internal_title }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ page.internal_title }}</h1>
+    <small style="color: var(--a-muted);">URL: <code>/{{ page.slug }}</code> · Статус: <span class="badge badge-{{ page.status }}">{{ page.status }}</span></small>
+  </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a class="btn" href="/admin/preview/{{ page.id }}" target="_blank">Живе прев'ю (noindex) ↗</a>
+    {% if page.status == 'published' %}
+    <a class="btn" href="/{{ page.slug }}" target="_blank">Відкрити на сайті ↗</a>
+    {% endif %}
+    <form action="/admin/pages/{{ page.id }}/clone" method="post" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Клонувати</button>
+    </form>
+  </div>
+</div>
+
+{% if notice %}
+<div class="alert alert-ok">{{ notice }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="editor-grid">
+  <div>
+    <div class="panel">
+      <h2 style="margin-top: 0; font-size: 1.05rem;">SEO та налаштування сторінки</h2>
+      <form action="/admin/pages/{{ page.id }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label>Внутрішня назва</label>
+          <input class="input" type="text" name="internal_title" value="{{ page.internal_title }}" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Slug</label>
+            <input class="input" type="text" name="slug" value="{{ page.slug }}">
+          </div>
+          <div class="field">
+            <label>Статус</label>
+            <select name="status">
+              {% for st in ['draft', 'published', 'archived'] %}
+              <option value="{{ st }}" {% if page.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Мова</label>
+            <select name="locale">
+              <option value="uk" {% if page.locale == 'uk' %}selected{% endif %}>uk</option>
+              <option value="en" {% if page.locale == 'en' %}selected{% endif %}>en</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Тип</label>
+            <select name="page_type">
+              {% for pt in ['landing', 'home', 'service_hub', 'legal'] %}
+              <option value="{{ pt }}" {% if page.page_type == pt %}selected{% endif %}>{{ pt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>H1 заголовок</label>
+          <input class="input" type="text" name="h1" value="{{ page.h1 }}" required>
+        </div>
+        <div class="field">
+          <label>SEO Title</label>
+          <input class="input" type="text" name="seo_title" value="{{ page.seo_title }}" required>
+        </div>
+        <div class="field">
+          <label>SEO Description</label>
+          <textarea class="input" name="seo_description" rows="3" required>{{ page.seo_description }}</textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Robots</label>
+            <input class="input" type="text" name="seo_robots" value="{{ page.seo_robots }}">
+          </div>
+          <div class="field">
+            <label>Sitemap Priority</label>
+            <input class="input" type="text" name="sitemap_priority" value="{{ page.sitemap_priority }}">
+          </div>
+        </div>
+        <div class="field">
+          <label>Категорія</label>
+          <input class="input" type="text" name="category" value="{{ page.category or '' }}">
+        </div>
+        <div class="field">
+          <label>Canonical URL (залиште порожнім для авто)</label>
+          <input class="input" type="text" name="canonical_url" value="{{ page.canonical_url or '' }}">
+        </div>
+        <div class="field">
+          <label>OG Image URL</label>
+          <input class="input" type="text" name="og_image_url" value="{{ page.og_image_url or '' }}">
+        </div>
+        <div class="field">
+          <label>Schema.org Service JSON (опціонально)</label>
+          <textarea class="input code-input" name="schema_service_json" rows="4">{% if page.schema_service_json %}{{ page.schema_service_json | tojson_pretty }}{% endif %}</textarea>
+        </div>
+        <button class="btn btn-primary" style="width: 100%; justify-content: center;" type="submit">Зберегти налаштування сторінки</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top: 0; font-size: 1.05rem;">SEO-чеклист</h2>
+      <ul class="check-list">
+        {% for item in seo_checklist %}
+        <li class="check-item {% if item.passed %}check-ok{% else %}check-warn{% endif %}">
+          <strong>{% if item.passed %}✓{% else %}!{% endif %} {{ item.label }}</strong><br>
+          <span>{{ item.hint }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top: 0; font-size: 1.05rem;">Завантаження зображення (авто-WebP)</h2>
+      <form action="/admin/media/upload" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <input class="input" type="file" name="file" accept="image/png,image/jpeg,image/webp" required>
+        </div>
+        <button class="btn btn-sm" type="submit">Оптимізувати у WebP</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2 style="margin-top: 0; font-size: 1.05rem;">Додати новий блок у лендінг</h2>
+      <form
+        action="/admin/pages/{{ page.id }}/blocks"
+        method="post"
+        hx-post="/admin/pages/{{ page.id }}/blocks"
+        hx-target="#block-list-container"
+        hx-swap="innerHTML"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="row-2">
+          <div class="field">
+            <label>Тип блоку</label>
+            <select name="block_type">
+              {% for b_type, b_def in block_registry.items() %}
+              <option value="{{ b_type }}">{{ b_def.label_uk }} ({{ b_type }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Або прив'язати спільний компонент</label>
+            <select name="reusable_component_id">
+              <option value="">— Новий локальний блок —</option>
+              {% for comp in components %}
+              <option value="{{ comp.id }}">{{ comp.title }} ({{ comp.key }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Якірний ID (необов'язково, напр. pricing або faq)</label>
+          <input class="input" type="text" name="anchor_id" placeholder="pricing">
+        </div>
+        <button class="btn btn-primary" type="submit">+ Додати блок</button>
+      </form>
+    </div>
+
+    <div id="block-list-container">
+      {% include "admin/partials/block_list.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

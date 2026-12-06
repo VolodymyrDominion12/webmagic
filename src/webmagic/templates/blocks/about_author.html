@@ -1,0 +1,28 @@
+<section class="section"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ content.title }}</h2>
+    </div>
+    <div class="card author-card">
+      <div class="author-avatar">
+        {% if content.photo_url %}
+        <img src="{{ content.photo_url }}" alt="{{ content.name }}" width="180" height="180" loading="lazy">
+        {% else %}
+        <span aria-hidden="true">{{ content.name[:1] }}</span>
+        {% endif %}
+      </div>
+      <div>
+        <span class="badge">{{ content.experience_badge }}</span>
+        <h3>{{ content.name }}</h3>
+        <p style="margin-bottom: 16px;">{{ content.bio }}</p>
+        {% if content.highlights %}
+        <ul class="trust-list">
+          {% for item in content.highlights %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

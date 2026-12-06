@@ -1,0 +1,211 @@
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class StrictBlockModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class HeroBlock(StrictBlockModel):
+    badge: str = Field(min_length=1, max_length=120)
+    headline: str = Field(min_length=3, max_length=220)
+    subheadline: str = Field(min_length=5, max_length=500)
+    primary_cta_text: str = Field(min_length=1, max_length=80)
+    primary_cta_href: str = Field(min_length=1, max_length=300)
+    secondary_cta_text: str | None = Field(default=None, max_length=80)
+    secondary_cta_href: str | None = Field(default=None, max_length=300)
+    trust_bullets: list[str] = Field(default_factory=list, max_length=6)
+
+
+class PainPointItem(StrictBlockModel):
+    icon: str = Field(default="alert-circle", min_length=1, max_length=40)
+    title: str = Field(min_length=2, max_length=160)
+    description: str = Field(min_length=5, max_length=400)
+
+
+class PainPointsBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=360)
+    items: list[PainPointItem] = Field(min_length=2, max_length=6)
+
+
+class SolutionPillar(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=160)
+    description: str = Field(min_length=5, max_length=400)
+
+
+class AiSolutionBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    lead_text: str = Field(min_length=5, max_length=500)
+    pillars: list[SolutionPillar] = Field(min_length=1, max_length=6)
+    reassurance_note: str = Field(default="", max_length=300)
+
+
+class UrlCheckerBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=400)
+    placeholder: str = Field(default="https://vash-site.com.ua", max_length=160)
+    button_text: str = Field(min_length=1, max_length=80)
+    privacy_note: str = Field(default="", max_length=260)
+
+
+class ProcessStepItem(StrictBlockModel):
+    step_number: int = Field(ge=1, le=10)
+    title: str = Field(min_length=2, max_length=160)
+    description: str = Field(min_length=5, max_length=400)
+
+
+class ProcessStepsBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    steps: list[ProcessStepItem] = Field(min_length=3, max_length=5)
+
+
+class PricingTier(StrictBlockModel):
+    name: str = Field(min_length=1, max_length=80)
+    price_label: str = Field(min_length=1, max_length=80)
+    duration: str = Field(default="", max_length=80)
+    is_highlighted: bool = False
+    features: list[str] = Field(min_length=1, max_length=12)
+    cta_text: str = Field(min_length=1, max_length=80)
+
+
+class PricingBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=360)
+    currency: str = Field(default="грн", max_length=16)
+    tiers: list[PricingTier] = Field(min_length=1, max_length=3)
+
+
+class CaseItem(StrictBlockModel):
+    niche: str = Field(min_length=2, max_length=140)
+    before: str = Field(min_length=5, max_length=450)
+    after: str = Field(min_length=5, max_length=450)
+    metric_badge: str = Field(min_length=1, max_length=80)
+
+
+class CasesBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    items: list[CaseItem] = Field(min_length=1, max_length=6)
+
+
+class AboutAuthorBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    name: str = Field(min_length=2, max_length=120)
+    experience_badge: str = Field(min_length=2, max_length=120)
+    bio: str = Field(min_length=10, max_length=800)
+    photo_url: str | None = Field(default=None, max_length=300)
+    highlights: list[str] = Field(default_factory=list, max_length=6)
+
+
+class FaqItem(StrictBlockModel):
+    question: str = Field(min_length=3, max_length=240)
+    answer: str = Field(min_length=5, max_length=1000)
+
+
+class FaqBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=180)
+    items: list[FaqItem] = Field(min_length=1, max_length=15)
+
+
+class CtaFormBlock(StrictBlockModel):
+    title: str = Field(min_length=2, max_length=200)
+    subtitle: str = Field(default="", max_length=360)
+    submit_text: str = Field(min_length=1, max_length=80)
+    show_site_url_field: bool = True
+    telegram_url: str | None = Field(default=None, max_length=300)
+
+
+@dataclass(frozen=True)
+class BlockDefinition:
+    block_type: str
+    schema_cls: type[StrictBlockModel]
+    template_path: str
+    label_uk: str
+    icon: str
+
+
+BLOCK_REGISTRY: dict[str, BlockDefinition] = {
+    "hero": BlockDefinition(
+        block_type="hero",
+        schema_cls=HeroBlock,
+        template_path="blocks/hero.html",
+        label_uk="Перший екран (Hero)",
+        icon="sparkles",
+    ),
+    "pain_points": BlockDefinition(
+        block_type="pain_points",
+        schema_cls=PainPointsBlock,
+        template_path="blocks/pain_points.html",
+        label_uk="Болі та симптоми",
+        icon="alert-circle",
+    ),
+    "ai_solution": BlockDefinition(
+        block_type="ai_solution",
+        schema_cls=AiSolutionBlock,
+        template_path="blocks/ai_solution.html",
+        label_uk="Рішення з ШІ + досвід",
+        icon="cpu",
+    ),
+    "url_checker": BlockDefinition(
+        block_type="url_checker",
+        schema_cls=UrlCheckerBlock,
+        template_path="blocks/url_checker.html",
+        label_uk="Експрес-перевірка сайту",
+        icon="activity",
+    ),
+    "process_steps": BlockDefinition(
+        block_type="process_steps",
+        schema_cls=ProcessStepsBlock,
+        template_path="blocks/process_steps.html",
+        label_uk="Кроки роботи",
+        icon="list-checks",
+    ),
+    "pricing": BlockDefinition(
+        block_type="pricing",
+        schema_cls=PricingBlock,
+        template_path="blocks/pricing.html",
+        label_uk="Пакети та ціни",
+        icon="tag",
+    ),
+    "cases": BlockDefinition(
+        block_type="cases",
+        schema_cls=CasesBlock,
+        template_path="blocks/cases.html",
+        label_uk="Кейси Було → Стало",
+        icon="trending-up",
+    ),
+    "about_author": BlockDefinition(
+        block_type="about_author",
+        schema_cls=AboutAuthorBlock,
+        template_path="blocks/about_author.html",
+        label_uk="Про інженера",
+        icon="user-check",
+    ),
+    "faq": BlockDefinition(
+        block_type="faq",
+        schema_cls=FaqBlock,
+        template_path="blocks/faq.html",
+        label_uk="Часті питання (FAQ)",
+        icon="help-circle",
+    ),
+    "cta_form": BlockDefinition(
+        block_type="cta_form",
+        schema_cls=CtaFormBlock,
+        template_path="blocks/cta_form.html",
+        label_uk="Форма заявки (CTA)",
+        icon="send",
+    ),
+}
+
+
+def get_block_definition(block_type: str) -> BlockDefinition:
+    if block_type not in BLOCK_REGISTRY:
+        raise ValueError(f"Unknown block_type: {block_type!r}")
+    return BLOCK_REGISTRY[block_type]
+
+
+def validate_block_content(block_type: str, data: dict[str, Any]) -> StrictBlockModel:
+    definition = get_block_definition(block_type)
+    return definition.schema_cls.model_validate(data)

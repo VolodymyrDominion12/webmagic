@@ -1,0 +1,105 @@
+{% if block_notice %}
+<div class="alert alert-ok">{{ block_notice }}</div>
+{% endif %}
+{% if block_error %}
+<div class="alert alert-err">{{ block_error }}</div>
+{% endif %}
+
+{% if not blocks %}
+<div class="panel" style="color: var(--a-muted);">
+  На цій сторінці ще немає блоків. Додайте перший блок <code>hero</code> вище.
+</div>
+{% endif %}
+
+{% for block in blocks %}
+<div class="block-card">
+  <div class="block-head">
+    <div>
+      <strong>#{{ loop.index }} · {{ block_registry[block.block_type].label_uk if block.block_type in block_registry else block.block_type }}</strong>
+      <code>{{ block.block_type }}</code>
+      {% if block.reusable_component %}
+      <span class="badge badge-published">Спільний: {{ block.reusable_component.key }}</span>
+      {% endif %}
+      {% if not block.is_visible %}
+      <span class="badge badge-archived">Прихований</span>
+      {% endif %}
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <form
+        action="/admin/pages/{{ page.id }}/blocks/reorder"
+        method="post"
+        hx-post="/admin/pages/{{ page.id }}/blocks/reorder"
+        hx-target="#block-list-container"
+        hx-swap="innerHTML"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="block_id" value="{{ block.id }}">
+        <input type="hidden" name="direction" value="up">
+        <button class="btn btn-sm" type="submit" {% if loop.first %}disabled{% endif %}>↑</button>
+      </form>
+      <form
+        action="/admin/pages/{{ page.id }}/blocks/reorder"
+        method="post"
+        hx-post="/admin/pages/{{ page.id }}/blocks/reorder"
+        hx-target="#block-list-container"
+        hx-swap="innerHTML"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="block_id" value="{{ block.id }}">
+        <input type="hidden" name="direction" value="down">
+        <button class="btn btn-sm" type="submit" {% if loop.last %}disabled{% endif %}>↓</button>
+      </form>
+      <form
+        action="/admin/pages/{{ page.id }}/blocks/{{ block.id }}/delete"
+        method="post"
+        hx-delete="/admin/pages/{{ page.id }}/blocks/{{ block.id }}"
+        hx-target="#block-list-container"
+        hx-swap="innerHTML"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-sm btn-danger" type="submit">Видалити</button>
+      </form>
+    </div>
+  </div>
+
+  <form
+    action="/admin/pages/{{ page.id }}/blocks/{{ block.id }}"
+    method="post"
+    hx-put="/admin/pages/{{ page.id }}/blocks/{{ block.id }}"
+    hx-target="#block-list-container"
+    hx-swap="innerHTML"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row-2">
+      <div class="field">
+        <label>Якір (anchor_id)</label>
+        <input class="input" type="text" name="anchor_id" value="{{ block.anchor_id or '' }}">
+      </div>
+      <div class="field">
+        <label>Спільний компонент</label>
+        <select name="reusable_component_id">
+          <option value="">— Локальний JSON —</option>
+          {% for comp in components %}
+          <option value="{{ comp.id }}" {% if block.reusable_component_id == comp.id %}selected{% endif %}>{{ comp.title }} ({{ comp.key }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {% if not block.reusable_component_id %}
+    <div class="field">
+      <label>Контент блоку (строга JSON-схема Pydantic)</label>
+      <textarea class="input code-input" name="content_json" rows="8">{{ block.content_json | tojson_pretty }}</textarea>
+    </div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 0.88rem;">
+        <input type="checkbox" name="is_visible" value="true" {% if block.is_visible %}checked{% endif %}>
+        Показувати блок на сторінці
+      </label>
+      <button class="btn btn-sm btn-primary" type="submit">Зберегти блок</button>
+    </div>
+  </form>
+</div>
+{% endfor %}

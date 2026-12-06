@@ -1,0 +1,15 @@
+<section class="section section-alt" id="{{ anchor_id or 'faq' }}">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ content.title }}</h2>
+    </div>
+    <div class="faq-list">
+      {% for item in content.items %}
+      <details class="faq-item">
+        <summary>{{ item.question }}</summary>
+        <div class="faq-answer">{{ item.answer }}</div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

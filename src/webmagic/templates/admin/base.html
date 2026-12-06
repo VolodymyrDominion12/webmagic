@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Адмін-панель — {{ site_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/admin.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="/admin/">{{ site_name }} Admin</a>
+      <nav class="sidebar-nav">
+        <a href="/admin/" class="{% if active_nav == 'dashboard' %}active{% endif %}">Дашборд</a>
+        <a href="/admin/pages" class="{% if active_nav == 'pages' %}active{% endif %}">Лендінги</a>
+        <a href="/admin/components" class="{% if active_nav == 'components' %}active{% endif %}">Спільні блоки</a>
+        <a href="/admin/redirects" class="{% if active_nav == 'redirects' %}active{% endif %}">301-редиректи</a>
+        <a href="/admin/leads" class="{% if active_nav == 'leads' %}active{% endif %}">Ліди</a>
+        <a href="/" target="_blank" rel="noopener">Відкрити сайт ↗</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="margin-bottom: 10px;">{{ admin.email }}</div>
+        <form action="/admin/logout" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-sm" type="submit">Вийти</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main-area">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

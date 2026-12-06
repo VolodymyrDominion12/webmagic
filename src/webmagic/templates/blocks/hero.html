@@ -1,0 +1,20 @@
+<section class="hero"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container hero-inner">
+    <span class="badge">{{ content.badge }}</span>
+    <h1>{{ content.headline }}</h1>
+    <p class="hero-sub">{{ content.subheadline }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ content.primary_cta_href }}">{{ content.primary_cta_text }}</a>
+      {% if content.secondary_cta_text and content.secondary_cta_href %}
+      <a class="btn btn-secondary" href="{{ content.secondary_cta_href }}"{% if content.secondary_cta_href.startswith('http') %} rel="noopener noreferrer" target="_blank"{% endif %}>{{ content.secondary_cta_text }}</a>
+      {% endif %}
+    </div>
+    {% if content.trust_bullets %}
+    <ul class="trust-list">
+      {% for bullet in content.trust_bullets %}
+      <li>{{ bullet }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,19 @@
+<section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ content.title }}</h2>
+      <p>{{ content.lead_text }}</p>
+    </div>
+    <div class="grid-3">
+      {% for pillar in content.pillars %}
+      <article class="card">
+        <h3>{{ pillar.title }}</h3>
+        <p>{{ pillar.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% if content.reassurance_note %}
+    <div class="reassurance-box">{{ content.reassurance_note }}</div>
+    {% endif %}
+  </div>
+</section>

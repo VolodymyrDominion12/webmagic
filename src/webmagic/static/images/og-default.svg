@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="90" width="84" height="84" rx="20" fill="url(#accent)"/>
+  <text x="122" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="40" font-weight="800" fill="#ffffff">W</text>
+  <text x="188" y="148" font-family="system-ui, sans-serif" font-size="44" font-weight="800" fill="#0f172a">WebMagic</text>
+  <text x="80" y="290" font-family="system-ui, sans-serif" font-size="54" font-weight="800" fill="#0f172a">Спокійні інженерні рішення</text>
+  <text x="80" y="362" font-family="system-ui, sans-serif" font-size="54" font-weight="800" fill="#0f172a">для вашого сайту з ШІ</text>
+  <text x="80" y="450" font-family="system-ui, sans-serif" font-size="28" fill="#475569">15+ років досвіду у веб-розробці · Лікування · Аудит · Доробка · Перенесення</text>
+  <text x="80" y="540" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#2563eb">webmagic.tech</text>
+</svg>

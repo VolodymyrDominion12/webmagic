@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+{% block title %}Дашборд — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Дашборд WebMagic</h1>
+  <a class="btn btn-primary" href="/admin/pages">+ Новий лендінг</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.published_pages }}</div>
+    <div class="stat-lbl">Опублікованих сторінок</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.draft_pages }}</div>
+    <div class="stat-lbl">Чернеток</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.new_leads }}</div>
+    <div class="stat-lbl">Нових лідів</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.reusable_components }}</div>
+    <div class="stat-lbl">Спільних блоків</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.active_redirects }}</div>
+    <div class="stat-lbl">Активних 301-редиректів</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top: 0; font-size: 1.1rem;">Останні сторінки</h2>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Назва</th>
+        <th>URL</th>
+        <th>Статус</th>
+        <th>Дії</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in recent_pages %}
+      <tr>
+        <td><strong>{{ p.internal_title }}</strong></td>
+        <td><code>/{{ p.slug }}</code> ({{ p.locale }})</td>
+        <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+        <td>
+          <a class="btn btn-sm" href="/admin/pages/{{ p.id }}">Редагувати</a>
+          <a class="btn btn-sm" href="/admin/preview/{{ p.id }}" target="_blank">Прев'ю</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

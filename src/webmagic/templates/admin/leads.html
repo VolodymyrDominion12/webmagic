@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% block title %}Ліди — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Заявки клієнтів (Ліди)</h1>
+  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+    <a class="btn btn-sm {% if not status_filter %}btn-primary{% endif %}" href="/admin/leads">Усі</a>
+    {% for st in valid_statuses %}
+    <a class="btn btn-sm {% if status_filter == st %}btn-primary{% endif %}" href="/admin/leads?status={{ st }}">{{ st }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  {% if not leads %}
+  <p style="color: var(--a-muted);">Заявок поки що немає.</p>
+  {% else %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Клієнт</th>
+        <th>Контакт / Сайт</th>
+        <th>Джерело</th>
+        <th>Опис</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td><strong>{{ lead.client_name }}</strong></td>
+        <td>
+          {{ lead.contact }} ({{ lead.contact_channel }})<br>
+          {% if lead.site_url %}<small>{{ lead.site_url }}</small>{% endif %}
+        </td>
+        <td><code>/{{ lead.source_slug or '' }}</code></td>
+        <td>{{ lead.problem_description or '—' }}</td>
+        <td>
+          <form action="/admin/leads/{{ lead.id }}/status" method="post" style="display:flex; gap:6px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <select name="status" style="width: auto;">
+              {% for st in valid_statuses %}
+              <option value="{{ st }}" {% if lead.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm" type="submit">OK</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

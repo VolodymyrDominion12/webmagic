@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Спільні блоки — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Перевикористовувані компоненти</h1>
+</div>
+
+{% if notice %}<div class="alert alert-ok">{{ notice }}</div>{% endif %}
+{% if error %}<div class="alert alert-err">{{ error }}</div>{% endif %}
+
+{% for comp in components %}
+<div class="panel">
+  <form action="/admin/components" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="component_id" value="{{ comp.id }}">
+    <div class="row-2">
+      <div class="field">
+        <label>Ключ (key)</label>
+        <input class="input" type="text" name="key" value="{{ comp.key }}" required>
+      </div>
+      <div class="field">
+        <label>Назва</label>
+        <input class="input" type="text" name="title" value="{{ comp.title }}" required>
+      </div>
+    </div>
+    <div class="field">
+      <label>Тип блоку</label>
+      <select name="block_type">
+        {% for b_type, b_def in block_registry.items() %}
+        <option value="{{ b_type }}" {% if comp.block_type == b_type %}selected{% endif %}>{{ b_def.label_uk }} ({{ b_type }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>JSON контенту</label>
+      <textarea class="input code-input" name="content_json" rows="9" required>{{ comp.content_json | tojson_pretty }}</textarea>
+    </div>
+    <button class="btn btn-primary btn-sm" type="submit">Оновити на всіх пов'язаних сторінках</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}
