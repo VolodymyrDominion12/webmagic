@@ -21,5 +21,6 @@
 | [002](002-block-schema.spec.md) | Схеми блоків конструктора лендінгів (JSONB / Pydantic) | Phase 1–2 | `IMPLEMENTED` |
 | [003](003-seo-engine.spec.md) | SEO-рушій, SSR-контракт, JSON-LD та Sitemap | Phase 1 | `IMPLEMENTED` |
 | [004](004-api-and-admin.spec.md) | Маршрути, адмін-конструктор, ліди та AI-чернетки | Phase 2–4 | `APPROVED` |
+| [005](005-url-checker-lead-magnet.spec.md) | Лід-магніт «Експрес-діагностика URL» (SSRF-safe) та воронка заявок | Phase 3 | `IMPLEMENTED` |
 
 Для створення нової специфікації скопіюйте [`SPEC_TEMPLATE.md`](SPEC_TEMPLATE.md).

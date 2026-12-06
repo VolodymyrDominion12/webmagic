@@ -55,3 +55,53 @@ class PagePublicResponse(BaseModel):
     canonical_url: str
     updated_at: datetime
     blocks: list[BlockPublicResponse]
+
+
+class LeadCreateRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    client_name: str = Field(min_length=1, max_length=120)
+    contact: str = Field(min_length=2, max_length=160)
+    contact_channel: Literal["telegram", "viber", "phone", "email"] = "telegram"
+    site_url: str | None = Field(default=None, max_length=300)
+    problem_description: str | None = Field(default=None, max_length=2000)
+    selected_package: str | None = Field(default=None, max_length=120)
+    source_slug: str | None = Field(default=None, max_length=160)
+    audit_run_id: uuid.UUID | None = None
+    utm_json: dict[str, str] = Field(default_factory=dict)
+    website_hp: str | None = Field(default=None, max_length=200)
+
+
+class LeadCreateResponse(BaseModel):
+    status: str = "ok"
+    lead_id: uuid.UUID | None = None
+    message: str
+
+
+class AuditQuickRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    url: str = Field(min_length=3, max_length=500)
+
+
+class AuditCheckBadge(BaseModel):
+    key: str
+    label: str
+    ok: bool
+    detail: str
+
+
+class AuditQuickResponse(BaseModel):
+    audit_run_id: uuid.UUID
+    target_url: str
+    final_url: str
+    http_status: int
+    ttfb_ms: int
+    health_score: int
+    ssl_ok: bool
+    ssl_days_left: int | None
+    redirects_count: int
+    badges: list[AuditCheckBadge]
+    positives: list[str]
+    recommendations: list[str]
+    friendly_summary: str

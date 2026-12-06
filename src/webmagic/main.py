@@ -6,6 +6,8 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from webmagic import __version__
+from webmagic.api.v1.audit import router as audit_api_router
+from webmagic.api.v1.leads import router as leads_api_router
 from webmagic.api.v1.pages import router as pages_api_router
 from webmagic.core.config import settings
 from webmagic.core.database import check_db_health
@@ -57,6 +59,8 @@ def create_app() -> FastAPI:
         }
 
     app.include_router(pages_api_router)
+    app.include_router(leads_api_router)
+    app.include_router(audit_api_router)
     app.include_router(admin_router)
     app.include_router(public_router)
 

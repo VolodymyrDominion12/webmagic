@@ -27,6 +27,14 @@ class Settings(BaseSettings):
     admin_password: SecretStr = Field(default_factory=lambda: SecretStr("change-me-before-prod"))
     admin_session_ttl_seconds: int = 86400
 
+    telegram_bot_token: SecretStr = Field(default_factory=lambda: SecretStr(""))
+    telegram_chat_id: str = ""
+
+    lead_rate_limit_max: int = 5
+    lead_rate_limit_window_seconds: int = 600
+    audit_rate_limit_max: int = 5
+    audit_rate_limit_window_seconds: int = 900
+
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"

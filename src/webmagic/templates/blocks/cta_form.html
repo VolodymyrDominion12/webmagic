@@ -3,8 +3,24 @@
     <div class="cta-box">
       <h2 style="margin-top: 0;">{{ content.title }}</h2>
       {% if content.subtitle %}<p style="color: var(--ink-muted);">{{ content.subtitle }}</p>{% endif %}
-      <form class="form-grid" action="/api/v1/leads" method="post">
+      <div id="lead-form-wrap">
+      <form
+        class="form-grid"
+        action="/api/v1/leads"
+        method="post"
+        data-lead-form
+        hx-post="/api/v1/leads"
+        hx-target="#lead-form-wrap"
+        hx-swap="innerHTML"
+      >
         <input type="hidden" name="source_slug" value="{{ page.slug if page is defined else '' }}">
+        <input type="hidden" name="selected_package" value="">
+        <input type="hidden" name="audit_run_id" value="">
+        <input type="hidden" name="utm_source" value="">
+        <input type="hidden" name="utm_medium" value="">
+        <input type="hidden" name="utm_campaign" value="">
+        <input type="hidden" name="utm_term" value="">
+        <input type="hidden" name="referrer" value="">
         <input class="hp-field" type="text" name="website_hp" tabindex="-1" autocomplete="off">
         <div>
           <label class="form-label" for="lead-name">Як до вас звертатися?</label>
@@ -31,6 +47,7 @@
           {% endif %}
         </div>
       </form>
+      </div>
     </div>
   </div>
 </section>

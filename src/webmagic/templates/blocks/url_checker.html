@@ -3,12 +3,20 @@
     <div class="checker-box">
       <h2>{{ content.title }}</h2>
       {% if content.subtitle %}<p style="color: var(--ink-muted);">{{ content.subtitle }}</p>{% endif %}
-      <form class="checker-form" action="/api/v1/audit/quick" method="post">
+      <form
+        class="checker-form"
+        action="/api/v1/audit/quick"
+        method="post"
+        hx-post="/api/v1/audit/quick"
+        hx-target="#audit-result-slot"
+        hx-swap="innerHTML"
+        hx-indicator="#audit-loading"
+      >
         <label class="hp-field" for="checker-url-input">URL сайту</label>
         <input
           id="checker-url-input"
           class="input"
-          type="url"
+          type="text"
           name="url"
           placeholder="{{ content.placeholder }}"
           required
@@ -16,6 +24,10 @@
         >
         <button class="btn btn-primary" type="submit">{{ content.button_text }}</button>
       </form>
+      <div id="audit-loading" class="htmx-indicator muted-note" style="display: none;">
+        Перевіряємо SSL, швидкість та SEO-теги…
+      </div>
+      <div id="audit-result-slot"></div>
       {% if content.privacy_note %}
       <p class="muted-note">{{ content.privacy_note }}</p>
       {% endif %}

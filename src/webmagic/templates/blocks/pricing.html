@@ -15,7 +15,7 @@
           <li>{{ feature }}</li>
           {% endfor %}
         </ul>
-        <a class="btn {% if tier.is_highlighted %}btn-primary{% else %}btn-secondary{% endif %}" href="#cta-form">{{ tier.cta_text }}</a>
+        <a class="btn {% if tier.is_highlighted %}btn-primary{% else %}btn-secondary{% endif %}" href="#cta-form" data-select-package="{{ tier.name }}">{{ tier.cta_text }}</a>
       </article>
       {% endfor %}
     </div>

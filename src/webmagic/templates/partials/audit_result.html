@@ -1,0 +1,53 @@
+<div class="card" style="margin-top: 22px; text-align: left;" role="status">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+    <div>
+      <div style="font-size: 0.85rem; color: var(--ink-muted);">Результат експрес-перевірки</div>
+      <strong>{{ audit.final_url }}</strong>
+    </div>
+    <div style="font-size: 1.5rem; font-weight: 800; color: {% if audit.health_score >= 75 %}var(--hope){% elif audit.health_score >= 50 %}var(--brand){% else %}var(--warn){% endif %};">
+      {{ audit.health_score }} / 100
+    </div>
+  </div>
+
+  <p style="margin-bottom: 16px;">{{ audit.friendly_summary }}</p>
+
+  <div class="grid-2" style="margin-bottom: 16px;">
+    {% for badge in audit.badges %}
+    <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: {% if badge.ok %}var(--hope-soft){% else %}var(--warn-soft){% endif %};">
+      <strong>{% if badge.ok %}✓{% else %}!{% endif %} {{ badge.label }}</strong>
+      <div style="font-size: 0.88rem; color: var(--ink-muted);">{{ badge.detail }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if audit.positives %}
+  <div style="margin-bottom: 12px;">
+    <strong style="font-size: 0.92rem;">Що вже добре працює:</strong>
+    <ul class="trust-list" style="margin-top: 6px; display: grid; gap: 4px;">
+      {% for item in audit.positives %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if audit.recommendations %}
+  <div style="margin-bottom: 18px;">
+    <strong style="font-size: 0.92rem;">Легкі точкові покращення:</strong>
+    <ul style="margin: 6px 0 0; padding-left: 18px; color: var(--ink-muted); font-size: 0.93rem;">
+      {% for rec in audit.recommendations %}
+      <li>{{ rec }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <a
+    class="btn btn-primary"
+    href="#cta-form"
+    data-prefill-site="{{ audit.final_url }}"
+    data-prefill-audit="{{ audit.audit_run_id }}"
+  >
+    Отримати безкоштовний 15-хвилинний розбір цього звіту →
+  </a>
+</div>
