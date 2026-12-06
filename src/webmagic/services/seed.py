@@ -15,6 +15,7 @@ from webmagic.core.redis import page_cache
 from webmagic.core.security import hash_password
 from webmagic.domain.blocks import validate_block_content
 from webmagic.domain.models import AdminUser, Page, PageBlock, Redirect, ReusableComponent
+from webmagic.services.seed_landings import get_additional_landings_seed_data
 
 
 async def seed_database(session: AsyncSession) -> None:
@@ -523,17 +524,71 @@ async def seed_database(session: AsyncSession) -> None:
                 )
             )
 
-    # 4. Sample 301 redirect
-    redir_stmt = select(Redirect).where(Redirect.from_path == "/virus-fix")
-    if (await session.execute(redir_stmt)).scalar_one_or_none() is None:
-        session.add(
-            Redirect(
-                from_path="/virus-fix",
-                to_path=f"/{virus_slug}",
-                status_code=301,
-                is_active=True,
-            )
+    # 4. Seed remaining core commercial landings (audit, dorobka, perenesennya, stvorennya)
+    for spec in get_additional_landings_seed_data():
+        slug = str(spec["slug"])
+        exists = (
+            await session.execute(select(Page).where(Page.locale == "uk", Page.slug == slug))
+        ).scalar_one_or_none()
+        if exists is not None:
+            continue
+
+        landing = Page(
+            slug=slug,
+            locale="uk",
+            page_type="landing",
+            category=spec["category"],
+            status="published",
+            internal_title=spec["internal_title"],
+            h1=spec["h1"],
+            seo_title=spec["seo_title"],
+            seo_description=spec["seo_description"],
+            schema_service_json=spec["schema_service_json"],
+            sitemap_priority=spec["sitemap_priority"],
+            published_at=now,
         )
+        session.add(landing)
+        await session.flush()
+
+        raw_blocks: list[tuple[str, str, dict[str, Any]]] = spec["blocks"]
+        final_blocks: list[tuple[str, str, dict[str, Any], uuid.UUID | None]] = []
+        inserted_author = False
+        for b_type, anchor, content in raw_blocks:
+            if b_type == "faq" and not inserted_author:
+                final_blocks.append(("about_author", "about", {}, author_component.id))
+                inserted_author = True
+            final_blocks.append((b_type, anchor, content, None))
+
+        for idx, (b_type, anchor, content, comp_id) in enumerate(final_blocks):
+            if comp_id is None:
+                validate_block_content(b_type, content)
+            session.add(
+                PageBlock(
+                    page_id=landing.id,
+                    block_type=b_type,
+                    reusable_component_id=comp_id,
+                    anchor_id=anchor,
+                    sort_order=idx,
+                    is_visible=True,
+                    content_json=content,
+                )
+            )
+
+    # 5. Sample 301 redirects
+    for from_path, to_path in (
+        ("/virus-fix", f"/{virus_slug}"),
+        ("/tilda-migration", "/perenesennya-sajtu"),
+    ):
+        redir_stmt = select(Redirect).where(Redirect.from_path == from_path)
+        if (await session.execute(redir_stmt)).scalar_one_or_none() is None:
+            session.add(
+                Redirect(
+                    from_path=from_path,
+                    to_path=to_path,
+                    status_code=301,
+                    is_active=True,
+                )
+            )
 
     await session.commit()
 

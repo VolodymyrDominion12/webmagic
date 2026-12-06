@@ -9,6 +9,7 @@ SEO-орієнтована платформа та модульний конст
 
 - [Дорожня карта (Roadmap)](docs/roadmap.md)
 - [Архітектура системи](docs/architecture.md)
+- [Інструкція продакшен-деплою (`webmagic.tech`)](docs/deploy.md)
 - [ADR-001: Вибір SEO-фронтенду](docs/adr/001-frontend-ssr-stack.md)
 - [Реєстр специфікацій (`specs/`)](specs/README.md)
 

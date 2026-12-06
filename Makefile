@@ -1,4 +1,4 @@
-.PHONY: up down logs shell lint format typecheck test migrate seed
+.PHONY: up up-d down logs lint format typecheck test migrate seed prod-up prod-logs backup
 
 up:
 	docker compose up --build
@@ -29,3 +29,12 @@ migrate:
 
 seed:
 	uv run python -m webmagic.services.seed
+
+prod-up:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+
+prod-logs:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f app caddy
+
+backup:
+	./docker/backup_postgres.sh

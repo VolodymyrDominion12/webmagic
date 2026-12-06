@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     audit_rate_limit_max: int = 5
     audit_rate_limit_window_seconds: int = 900
 
+    ai_provider: str = "gemini"
+    ai_api_key: SecretStr = Field(default_factory=lambda: SecretStr(""))
+    ai_model: str = "gemini-2.5-flash"
+    ai_base_url: str = "https://api.openai.com/v1"
+    ai_timeout_seconds: float = 35.0
+
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"

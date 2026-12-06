@@ -9,9 +9,10 @@ WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /uvx /bin/
 
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --no-dev
 
+COPY alembic.ini ./
 COPY src ./src
 COPY migrations ./migrations
 

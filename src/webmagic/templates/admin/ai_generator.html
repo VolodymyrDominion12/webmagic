@@ -1,0 +1,116 @@
+{% extends "admin/base.html" %}
+{% block title %}AI-генератор лендінгів — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI-генератор чернеток лендінгів</h1>
+    <small style="color: var(--a-muted);">
+      Активний провайдер: <code>{{ ai_provider }}</code> ({{ ai_model }}) ·
+      API-ключ: {% if has_api_key %}<span class="badge badge-published">налаштовано</span>{% else %}<span class="badge badge-draft">не заданий</span>{% endif %}
+    </small>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="panel" style="max-width: 780px;">
+  <p style="margin-top: 0; color: var(--a-muted); font-size: 0.92rem;">
+    Опишіть конкретну біль малого чи середнього бізнесу — AI збере структуровану чернетку з 8–9 блоків
+    у спокійному стилі WebMagic, підтягне блок автора та створить SEO-метатеги.
+    Сторінка <strong>завжди створюється у статусі <code>draft</code></strong> для вашої перевірки.
+  </p>
+
+  <form action="/admin/ai/generate-draft" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field">
+      <label for="ai-pain">Біль клієнта / задача бізнесу</label>
+      <textarea
+        id="ai-pain"
+        class="input"
+        name="business_pain"
+        rows="4"
+        required
+        placeholder="Наприклад: Інтернет-магазин на OpenCart відкривається по 7 секунд, падає при імпорті прайсів, а агенції пропонують переписати сайт заново за великі гроші."
+      >{{ form_data.business_pain if form_data else '' }}</textarea>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="ai-audience">Цільова аудиторія</label>
+        <input
+          id="ai-audience"
+          class="input"
+          type="text"
+          name="target_audience"
+          required
+          value="{{ form_data.target_audience if form_data else '' }}"
+          placeholder="Власники інтернет-магазинів на OpenCart / WooCommerce"
+        >
+      </div>
+      <div class="field">
+        <label for="ai-price">Орієнтир ціни</label>
+        <input
+          id="ai-price"
+          class="input"
+          type="text"
+          name="price_hint"
+          value="{{ form_data.price_hint if form_data else 'від 3 000 грн' }}"
+          placeholder="від 3 000 грн"
+        >
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ai-keywords">Ключові SEO-фрази (через кому)</label>
+      <input
+        id="ai-keywords"
+        class="input"
+        type="text"
+        name="seo_keywords"
+        value="{{ form_data.seo_keywords if form_data else '' }}"
+        placeholder="прискорення OpenCart, оптимізація швидкості інтернет-магазину, Core Web Vitals"
+      >
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="ai-category">Категорія</label>
+        <select id="ai-category" name="category">
+          {% for cat in ['rescue', 'audit', 'migration', 'dev', 'ai', 'support'] %}
+          <option value="{{ cat }}" {% if form_data and form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="ai-slug">Бажаний slug (необов'язково)</label>
+        <input
+          id="ai-slug"
+          class="input"
+          type="text"
+          name="desired_slug"
+          value="{{ form_data.desired_slug if form_data else '' }}"
+          placeholder="pryskorennya-opencart"
+        >
+      </div>
+    </div>
+
+    <div class="field">
+      <label style="display: flex; align-items: center; gap: 8px; font-weight: 500;">
+        <input
+          type="checkbox"
+          name="use_local_template"
+          value="true"
+          {% if not has_api_key or (form_data and form_data.use_local_template) %}checked{% endif %}
+        >
+        Використати локальний швидкий шаблон (миттєво, без витрати API-токенів)
+      </label>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Згенерувати чернетку лендінгу</button>
+  </form>
+</div>
+{% endblock %}

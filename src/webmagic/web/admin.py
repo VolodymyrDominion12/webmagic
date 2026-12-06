@@ -29,6 +29,7 @@ from webmagic.core.security import (
 from webmagic.domain.blocks import BLOCK_REGISTRY
 from webmagic.domain.schemas import PageCreateSchema
 from webmagic.services import admin as admin_service
+from webmagic.services.ai_draft import AiDraftError, AiDraftRequest, generate_landing_draft
 from webmagic.services.media import MediaValidationError, save_optimized_webp
 from webmagic.web.public import _render_published_page
 from webmagic.web.templating import UPLOADS_DIR, templates
@@ -910,3 +911,83 @@ async def leads_update_status(
     if _is_htmx_or_json(request):
         return JSONResponse({"id": str(lead.id), "status": lead.status})
     return RedirectResponse(url="/admin/leads", status_code=303)
+
+
+# --- AI Draft Generator (Phase 4 / SPEC-006) ---
+
+
+@router.get("/ai", response_class=HTMLResponse)
+async def ai_generator_form(
+    request: Request,
+    session: Annotated[AdminSessionData, Depends(require_admin)],
+) -> HTMLResponse:
+    ctx = _base_context(request, session, active_nav="ai")
+    ctx.update(
+        {
+            "ai_provider": settings.ai_provider,
+            "ai_model": settings.ai_model,
+            "has_api_key": bool(settings.ai_api_key.get_secret_value().strip()),
+            "error": None,
+            "form_data": None,
+        }
+    )
+    return templates.TemplateResponse(request=request, name="admin/ai_generator.html", context=ctx)
+
+
+@router.post("/ai/generate-draft", response_class=HTMLResponse)
+async def ai_generate_draft_submit(
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    session: Annotated[AdminSessionData, Depends(require_admin)],
+    business_pain: Annotated[str, Form()],
+    target_audience: Annotated[str, Form()],
+    seo_keywords: Annotated[str, Form()] = "",
+    price_hint: Annotated[str, Form()] = "від 2 500 грн",
+    category: Annotated[str, Form()] = "dev",
+    locale: Annotated[str, Form()] = "uk",
+    desired_slug: Annotated[str | None, Form()] = None,
+    use_local_template: Annotated[str | None, Form()] = None,
+    csrf_token: Annotated[str | None, Form()] = None,
+) -> Response:
+    await _assert_csrf(request, session, csrf_token)
+    keywords_list = [kw.strip() for kw in seo_keywords.split(",") if kw.strip()]
+    use_local = (use_local_template or "").lower() in {"1", "true", "on", "yes"}
+
+    try:
+        draft_req = AiDraftRequest(
+            business_pain=business_pain,
+            target_audience=target_audience,
+            seo_keywords=keywords_list,
+            price_hint=price_hint.strip() or "від 2 500 грн",
+            category=category.strip(),  # type: ignore[arg-type]
+            locale=locale.strip(),  # type: ignore[arg-type]
+            desired_slug=desired_slug,
+            use_local_template=use_local,
+        )
+        page = await generate_landing_draft(db, draft_req)
+        return RedirectResponse(url=f"/admin/pages/{page.id}", status_code=303)
+    except (ValidationError, AiDraftError) as exc:
+        ctx = _base_context(request, session, active_nav="ai")
+        ctx.update(
+            {
+                "ai_provider": settings.ai_provider,
+                "ai_model": settings.ai_model,
+                "has_api_key": bool(settings.ai_api_key.get_secret_value().strip()),
+                "error": str(exc),
+                "form_data": {
+                    "business_pain": business_pain,
+                    "target_audience": target_audience,
+                    "seo_keywords": seo_keywords,
+                    "price_hint": price_hint,
+                    "category": category,
+                    "desired_slug": desired_slug or "",
+                    "use_local_template": use_local,
+                },
+            }
+        )
+        return templates.TemplateResponse(
+            request=request,
+            name="admin/ai_generator.html",
+            context=ctx,
+            status_code=422,
+        )

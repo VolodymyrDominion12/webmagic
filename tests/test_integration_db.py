@@ -234,6 +234,26 @@ async def test_ssr_pages_seo_redirects_sitemap_and_api(db_session: AsyncSession)
             assert payload["slug"] == "likuvannya-sajtiv-vid-virusiv"
             assert len(payload["blocks"]) == 10
             assert any(b["block_type"] == "about_author" for b in payload["blocks"])
+
+            # 9. Phase 5: All 5 core landings return 200 with valid SEO + JSON-LD + sitemap
+            core_slugs = [
+                "likuvannya-sajtiv-vid-virusiv",
+                "audit-sajtu",
+                "dorobka-sajtu",
+                "perenesennya-sajtu",
+                "stvorennya-sajtiv",
+            ]
+            for slug in core_slugs:
+                resp = await client.get(f"/{slug}")
+                assert resp.status_code == 200, f"Failed on /{slug}"
+                s = BeautifulSoup(resp.text, "html.parser")
+                assert len(s.find_all("h1")) == 1
+                assert s.find("link", attrs={"rel": "canonical"}) is not None
+                ld = s.find("script", attrs={"type": "application/ld+json"})
+                assert ld is not None and ld.string
+                types = {n["@type"] for n in json.loads(ld.string)["@graph"]}
+                assert {"ProfessionalService", "BreadcrumbList", "Service", "FAQPage"} <= types
+                assert f"https://webmagic.tech/{slug}" in r_sitemap.text
     finally:
         await page_cache.invalidate_all_pages()
         await page_cache.close()
