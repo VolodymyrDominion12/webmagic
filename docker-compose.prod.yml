@@ -1,6 +1,6 @@
 services:
   app:
-    ports: []
+    ports: !reset []
     volumes:
       - media_data:/app/src/webmagic/static/uploads
     command: >
@@ -11,11 +11,11 @@ services:
     restart: always
 
   postgres:
-    ports: []
+    ports: !reset []
     restart: always
 
   redis:
-    ports: []
+    ports: !reset []
     restart: always
 
   caddy:

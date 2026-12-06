@@ -1,0 +1,68 @@
+# Self-contained production Compose for VPS with a shared edge Caddy reverse proxy (Docker network: `edge`)
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: webmagic_app
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      APP_ENV: production
+    volumes:
+      - media_data:/app/src/webmagic/static/uploads
+    networks:
+      - default
+      - edge
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+      uvicorn webmagic.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips='*'"
+    restart: always
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: webmagic_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-webmagic}
+      POSTGRES_USER: ${POSTGRES_USER:-webmagic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-webmagic} -d ${POSTGRES_DB:-webmagic}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: webmagic_redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_data:
+
+networks:
+  edge:
+    external: true
