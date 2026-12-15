@@ -1,0 +1,24 @@
+{% from "macros/icons.html" import svg_icon %}
+{% set is_urgent = content.variant == "urgent" %}
+<section class="strip-section {{ tone_class }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="cta-strip cta-strip-{{ content.variant }}"{% if is_urgent %} role="note"{% endif %}>
+      <span class="cta-strip-icon" aria-hidden="true">
+        {{ svg_icon("alert-triangle" if is_urgent else "help-circle", 26) }}
+      </span>
+      <div class="cta-strip-text">
+        {% if content.eyebrow %}
+        <span class="cta-strip-eyebrow">{% if is_urgent %}<span class="pulse-dot" aria-hidden="true"></span>{% endif %}{{ content.eyebrow }}</span>
+        {% endif %}
+        <h2 class="cta-strip-title">{{ content.title }}</h2>
+        {% if content.text %}<p>{{ content.text }}</p>{% endif %}
+      </div>
+      <div class="cta-strip-actions">
+        <a class="btn btn-cta" href="{{ content.button_href }}">{{ content.button_text }}</a>
+        {% if content.show_telegram and contact_telegram_url %}
+        <a class="btn {% if is_urgent %}btn-ghost-dark{% else %}btn-secondary{% endif %}" href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram ↗</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

@@ -5,22 +5,23 @@
   "Ви приймаєте рішення — без тиску й спаму"
 ] %}
 
-<section class="section cta-section-accent" id="{{ anchor_id or 'cta-form' }}">
+<section class="section cta-section-dark" id="{{ anchor_id or 'cta-form' }}">
   <div class="container">
     <div class="cta-grid">
       <div class="cta-info">
-        {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+        {% if content.eyebrow %}<span class="eyebrow eyebrow-dark">{{ content.eyebrow }}</span>{% endif %}
         <h2 class="cta-title">{{ content.title }}</h2>
         {% if content.subtitle %}<p class="cta-subtitle">{{ content.subtitle }}</p>{% endif %}
 
-        <div class="cta-steps-card">
-          <p class="cta-steps-heading">Що буде після заявки:</p>
-          <ol class="cta-next-steps">
-            {% for step in next_steps %}
-            <li>{{ step }}</li>
-            {% endfor %}
-          </ol>
-        </div>
+        <p class="cta-steps-heading">Що буде після заявки:</p>
+        <ol class="cta-timeline">
+          {% for step in next_steps %}
+          <li>
+            <span class="cta-timeline-num">{{ loop.index }}</span>
+            <span class="cta-timeline-text">{{ step }}</span>
+          </li>
+          {% endfor %}
+        </ol>
 
         <div class="cta-guarantee-chip">
           <span class="reassurance-icon">{{ svg_icon("zap", 18) }}</span>

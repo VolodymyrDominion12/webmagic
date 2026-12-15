@@ -2,14 +2,15 @@
 
 {#
   Section rhythm: light blocks alternate between the page background and a white surface
-  ("section-alt"). Dark/accent blocks (hero, url_checker, cta_form) break the sequence,
+  ("section-alt"). Dark/accent blocks (hero, url_checker, guarantees, cta_form) break the sequence,
   and the light block right after them always starts on the page background.
 #}
 {% block content %}
-  {% set dark_blocks = ["hero", "url_checker", "cta_form"] %}
+  {% set dark_blocks = ["hero", "url_checker", "guarantees", "cta_form"] %}
+  {% set inline_blocks = ["cta_strip"] %}
   {% set has_hero = blocks | selectattr("block_type", "equalto", "hero") | list | length > 0 %}
   {% set is_home_hub = page.page_type == "home" and published_landings %}
-  {% set ns = namespace(services_rendered=false, alt=false) %}
+  {% set ns = namespace(services_rendered=false, alt=false, prev_tone="") %}
 
   {% if not has_hero %}
   <section class="hero hero-dark">
@@ -31,9 +32,14 @@
     {% if block.block_type in dark_blocks %}
       {% set tone_class = "" %}
       {% set ns.alt = false %}
+      {% set ns.prev_tone = "" %}
+    {% elif block.block_type in inline_blocks %}
+      {# Compact strips continue the previous section's background and keep the rhythm. #}
+      {% set tone_class = ns.prev_tone %}
     {% else %}
       {% set tone_class = "section-alt" if ns.alt else "" %}
       {% set ns.alt = not ns.alt %}
+      {% set ns.prev_tone = tone_class %}
     {% endif %}
     {% include block.template_path %}
 
@@ -41,6 +47,7 @@
       {% set tone_class = "" %}
       {% include "partials/home_services.html" %}
       {% set ns.alt = true %}
+      {% set ns.prev_tone = "" %}
       {% set ns.services_rendered = true %}
     {% endif %}
   {% endfor %}

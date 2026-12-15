@@ -2,6 +2,7 @@ from copy import deepcopy
 from typing import Any
 
 from webmagic.core.config import settings
+from webmagic.services.seed_sales_blocks import BRAND_STRIP, HOME_COMPARISON
 
 BLOCK_DEFAULT_CONTENT: dict[str, dict[str, Any]] = {
     "hero": {
@@ -259,6 +260,8 @@ BLOCK_DEFAULT_CONTENT: dict[str, dict[str, Any]] = {
         "telegram_url": settings.contact_telegram_url,
         "highlights": ["15+ років досвіду", "Прямий зв'язок у Telegram", "Гарантія на роботи"],
     },
+    "comparison": HOME_COMPARISON,
+    "cta_strip": BRAND_STRIP,
     "faq": {
         "eyebrow": "Відповіді на сумніви",
         "title": "Часті питання",

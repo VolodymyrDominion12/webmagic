@@ -8,9 +8,15 @@
     <ol class="process-timeline process-cols-{{ content.steps | length }}">
       {% for step in content.steps %}
       <li class="card process-step-card">
-        <div class="step-num">{{ step.step_number }}</div>
+        <div class="step-head">
+          <div class="step-num">{{ step.step_number }}</div>
+          {% if step.duration %}<span class="step-duration">{{ step.duration }}</span>{% endif %}
+        </div>
         <h3>{{ step.title }}</h3>
         <p>{{ step.description }}</p>
+        {% if step.deliverable %}
+        <p class="step-deliverable"><strong>Ви отримуєте:</strong> {{ step.deliverable }}</p>
+        {% endif %}
       </li>
       {% endfor %}
     </ol>

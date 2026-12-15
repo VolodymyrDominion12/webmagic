@@ -16,10 +16,31 @@ from webmagic.core.security import hash_password
 from webmagic.domain.blocks import validate_block_content
 from webmagic.domain.models import AdminUser, Page, PageBlock, Redirect, ReusableComponent
 from webmagic.services.seed_landings import get_additional_landings_seed_data
+from webmagic.services.seed_sales_blocks import HOME_COMPARISON, HOME_FAQ, strip_for_category
 
 # Blocks that still hold placeholder (mock) content: seeded hidden until real data arrives.
 # "stats" duplicates the hero stats; its platform list now lives in hero.platforms.
 MOCK_BLOCK_TYPES = frozenset({"cases", "testimonials", "stats"})
+
+SeedBlock = tuple[str, str, dict[str, Any], uuid.UUID | None]
+
+
+def _insert_block(
+    blocks: list[SeedBlock],
+    new_block: SeedBlock,
+    *,
+    after: str | None = None,
+    before: str | None = None,
+) -> list[SeedBlock]:
+    """Insert after the first block of type `after` (or before `before`); append if absent."""
+    types = [b[0] for b in blocks]
+    if after is not None and after in types:
+        idx = types.index(after) + 1
+    elif before is not None and before in types:
+        idx = types.index(before)
+    else:
+        idx = len(blocks)
+    return [*blocks[:idx], new_block, *blocks[idx:]]
 
 
 async def seed_database(session: AsyncSession) -> None:
@@ -419,6 +440,11 @@ async def seed_database(session: AsyncSession) -> None:
                 None,
             ),
         ]
+
+        home_blocks = _insert_block(
+            home_blocks, ("comparison", "comparison", HOME_COMPARISON, None), after="ai_solution"
+        )
+        home_blocks = _insert_block(home_blocks, ("faq", "faq", HOME_FAQ, None), before="cta_form")
 
         for idx, (b_type, anchor, content, comp_id) in enumerate(home_blocks):
             if comp_id is None:
@@ -829,6 +855,12 @@ async def seed_database(session: AsyncSession) -> None:
             ),
         ]
 
+        virus_blocks = _insert_block(
+            virus_blocks,
+            ("cta_strip", "help-now", strip_for_category("rescue"), None),
+            after="pain_points",
+        )
+
         for idx, (b_type, anchor, content, comp_id) in enumerate(virus_blocks):
             if comp_id is None:
                 validate_block_content(b_type, content)
@@ -878,6 +910,12 @@ async def seed_database(session: AsyncSession) -> None:
                 final_blocks.append(("about_author", "about", {}, author_component.id))
                 inserted_author = True
             final_blocks.append((b_type, anchor, content, None))
+
+        final_blocks = _insert_block(
+            final_blocks,
+            ("cta_strip", "help-now", strip_for_category(spec["category"]), None),
+            after="pain_points",
+        )
 
         for idx, (b_type, anchor, content, comp_id) in enumerate(final_blocks):
             if comp_id is None:

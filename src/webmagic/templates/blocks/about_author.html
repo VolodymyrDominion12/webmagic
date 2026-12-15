@@ -1,36 +1,36 @@
+{% from "macros/icons.html" import svg_icon %}
 <section class="section {{ tone_class }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
-    <div class="section-header">
-      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
-      <h2>{{ content.title }}</h2>
-    </div>
-    <div class="card author-card">
-      <div class="author-avatar">
+    <div class="author-layout">
+      <figure class="author-photo">
         {% if content.photo_url %}
-        <img src="{{ content.photo_url }}" alt="{{ content.name }}" width="200" height="200" loading="lazy">
+        <img src="{{ content.photo_url }}" alt="{{ content.name }}" width="420" height="520" loading="lazy">
         {% else %}
-        {# TODO: replace mock author-placeholder.svg with real photo #}
-        <img src="/static/images/author-placeholder.svg" alt="{{ content.name }}" width="200" height="200" loading="lazy">
+        {# TODO: replace author-placeholder.svg with a real photo (photo_url in admin) #}
+        <img class="author-photo-placeholder" src="/static/images/author-placeholder.svg" alt="{{ content.name }}" width="420" height="520" loading="lazy">
         {% endif %}
-      </div>
-      <div>
-        <span class="badge">{{ content.experience_badge }}</span>
-        <h3>{{ content.name }}</h3>
-        {% if content.role %}
-        <p class="author-role">{{ content.role }}</p>
-        {% endif %}
+        <figcaption class="author-photo-badge">{{ content.experience_badge }}</figcaption>
+      </figure>
+
+      <div class="author-body">
+        {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+        <h2 class="author-title">{{ content.title }}</h2>
+        <p class="author-name">{{ content.name }}</p>
+        {% if content.role %}<p class="author-role">{{ content.role }}</p>{% endif %}
         <p class="author-bio">{{ content.bio }}</p>
+
         {% if content.highlights %}
-        <ul class="trust-list mb-md">
+        <ul class="author-facts">
           {% for item in content.highlights %}
-          <li>{{ item }}</li>
+          <li><span class="author-fact-icon">{{ svg_icon("check-circle", 18) }}</span><span>{{ item }}</span></li>
           {% endfor %}
         </ul>
         {% endif %}
+
         <div class="author-actions">
-          <a class="btn btn-cta btn-sm" href="#cta-form">Обговорити задачу</a>
+          <a class="btn btn-cta" href="#cta-form">Обговорити задачу</a>
           {% if content.telegram_url %}
-          <a class="btn btn-secondary btn-sm" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Написати в Telegram ↗</a>
+          <a class="btn btn-secondary" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Написати напряму в Telegram ↗</a>
           {% endif %}
         </div>
       </div>

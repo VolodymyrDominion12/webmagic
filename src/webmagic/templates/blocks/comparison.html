@@ -1,0 +1,47 @@
+{% set tone_marks = {"good": "✓", "bad": "✕", "neutral": "—"} %}
+<section class="section {{ tone_class }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+      <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
+    </div>
+
+    <div class="compare-wrap">
+      <table class="compare-table compare-cols-{{ content.options | length }}">
+        <thead>
+          <tr>
+            <th scope="col" class="compare-corner"><span class="visually-hidden">Критерій</span></th>
+            {% for option in content.options %}
+            <th scope="col" class="compare-option{% if option.is_highlighted %} is-highlighted{% endif %}">
+              {% if option.is_highlighted %}<span class="compare-pick">Рекомендуємо</span>{% endif %}
+              <span class="compare-option-name">{{ option.name }}</span>
+              {% if option.caption %}<span class="compare-option-caption">{{ option.caption }}</span>{% endif %}
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in content.rows %}
+          <tr>
+            <th scope="row" class="compare-label">{{ row.label }}</th>
+            {% for cell in row.cells %}
+            {% set option = content.options[loop.index0] %}
+            <td class="compare-cell tone-{{ cell.tone }}{% if option.is_highlighted %} is-highlighted{% endif %}" data-label="{{ option.name }}">
+              <span class="compare-mark" aria-hidden="true">{{ tone_marks[cell.tone] }}</span>
+              <span>{{ cell.text }}</span>
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if content.cta_text %}
+    <div class="compare-cta">
+      <a class="btn btn-cta btn-lg" href="{{ content.cta_href or '#cta-form' }}">{{ content.cta_text }}</a>
+    </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictBlockModel(BaseModel):
@@ -80,6 +80,8 @@ class ProcessStepItem(StrictBlockModel):
     step_number: int = Field(ge=1, le=10)
     title: str = Field(min_length=2, max_length=160)
     description: str = Field(min_length=5, max_length=400)
+    duration: str | None = Field(default=None, max_length=40)
+    deliverable: str | None = Field(default=None, max_length=160)
 
 
 class ProcessStepsBlock(StrictBlockModel):
@@ -203,6 +205,52 @@ class CtaFormBlock(StrictBlockModel):
     response_guarantee: str | None = Field(default=None, max_length=180)
 
 
+class ComparisonOption(StrictBlockModel):
+    name: str = Field(min_length=1, max_length=60)
+    caption: str | None = Field(default=None, max_length=80)
+    is_highlighted: bool = False
+
+
+class ComparisonCell(StrictBlockModel):
+    text: str = Field(min_length=1, max_length=120)
+    tone: Literal["good", "bad", "neutral"] = "neutral"
+
+
+class ComparisonRow(StrictBlockModel):
+    label: str = Field(min_length=1, max_length=80)
+    cells: list[ComparisonCell] = Field(min_length=2, max_length=4)
+
+
+class ComparisonBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=360)
+    options: list[ComparisonOption] = Field(min_length=2, max_length=4)
+    rows: list[ComparisonRow] = Field(min_length=2, max_length=10)
+    cta_text: str | None = Field(default=None, max_length=80)
+    cta_href: str | None = Field(default=None, max_length=300)
+
+    @model_validator(mode="after")
+    def _cells_match_options(self) -> "ComparisonBlock":
+        expected = len(self.options)
+        for row in self.rows:
+            if len(row.cells) != expected:
+                raise ValueError(
+                    f"Row {row.label!r} has {len(row.cells)} cells, expected {expected}"
+                )
+        return self
+
+
+class CtaStripBlock(StrictBlockModel):
+    variant: Literal["brand", "urgent"] = "brand"
+    eyebrow: str | None = Field(default=None, max_length=80)
+    title: str = Field(min_length=2, max_length=180)
+    text: str = Field(default="", max_length=360)
+    button_text: str = Field(min_length=1, max_length=80)
+    button_href: str = Field(default="#cta-form", min_length=1, max_length=300)
+    show_telegram: bool = True
+
+
 @dataclass(frozen=True)
 class BlockDefinition:
     block_type: str
@@ -289,6 +337,20 @@ BLOCK_REGISTRY: dict[str, BlockDefinition] = {
         template_path="blocks/about_author.html",
         label_uk="Про інженера",
         icon="user-check",
+    ),
+    "comparison": BlockDefinition(
+        block_type="comparison",
+        schema_cls=ComparisonBlock,
+        template_path="blocks/comparison.html",
+        label_uk="Порівняльна таблиця",
+        icon="columns",
+    ),
+    "cta_strip": BlockDefinition(
+        block_type="cta_strip",
+        schema_cls=CtaStripBlock,
+        template_path="blocks/cta_strip.html",
+        label_uk="Смуга з кнопкою / банер терміновості",
+        icon="megaphone",
     ),
     "faq": BlockDefinition(
         block_type="faq",

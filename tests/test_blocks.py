@@ -20,6 +20,8 @@ EXPECTED_BLOCK_TYPES = {
     "about_author",
     "faq",
     "cta_form",
+    "comparison",
+    "cta_strip",
 }
 
 XSS_SNIPPET = "<script>alert('xss')</script>"
@@ -141,6 +143,28 @@ VALID_SAMPLES: dict[str, dict[str, object]] = {
                 "answer": "Ні, перед роботою робимо бекап.",
             }
         ],
+    },
+    "comparison": {
+        "title": f"Порівняння {XSS_SNIPPET}",
+        "options": [{"name": "WebMagic", "is_highlighted": True}, {"name": "Студія"}],
+        "rows": [
+            {
+                "label": "Ціна",
+                "cells": [
+                    {"text": "від 2 000 грн", "tone": "good"},
+                    {"text": "$3 000", "tone": "bad"},
+                ],
+            },
+            {"label": "Термін", "cells": [{"text": "24 год"}, {"text": "Місяці"}]},
+        ],
+        "cta_text": "Оцінка",
+    },
+    "cta_strip": {
+        "variant": "urgent",
+        "eyebrow": "Терміново",
+        "title": f"Сайт заражено? {XSS_SNIPPET}",
+        "text": "Пишіть зараз.",
+        "button_text": "Допомога",
     },
     "cta_form": {
         "title": f"Напишіть нам {XSS_SNIPPET}",
@@ -334,3 +358,69 @@ def test_home_hub_places_services_right_after_hero() -> None:
     assert sections[2].get("id") == "cta-form"
     assert len(soup.select(".situation-card")) == 3  # 2 landings + custom card
     assert len(soup.find_all("h1")) == 1
+
+
+def test_comparison_rejects_rows_with_wrong_cell_count() -> None:
+    bad = {
+        **VALID_SAMPLES["comparison"],
+        "rows": [
+            {"label": "Ціна", "cells": [{"text": "a"}, {"text": "b"}]},
+            {"label": "Термін", "cells": [{"text": "a"}, {"text": "b"}, {"text": "c"}]},
+        ],
+    }
+    with pytest.raises(ValidationError):
+        validate_block_content("comparison", bad)
+
+
+def test_default_content_valid_for_every_block_type() -> None:
+    from webmagic.domain.block_defaults import get_default_block_content
+
+    for block_type in BLOCK_REGISTRY:
+        validate_block_content(block_type, get_default_block_content(block_type))
+
+
+def test_cta_strip_inherits_previous_section_tone() -> None:
+    from types import SimpleNamespace
+
+    def block(block_type: str, anchor: str) -> SimpleNamespace:
+        return SimpleNamespace(
+            block_type=block_type,
+            anchor_id=anchor,
+            template_path=BLOCK_REGISTRY[block_type].template_path,
+            content=validate_block_content(block_type, VALID_SAMPLES[block_type]),
+        )
+
+    blocks = [
+        block("hero", "top"),
+        block("pain_points", "symptoms"),  # light, page background
+        block("faq", "faq"),  # light, white (alt)
+        block("cta_strip", "help-now"),  # continues the white background
+        block("comparison", "comparison"),  # back to page background
+    ]
+    page = SimpleNamespace(page_type="landing", slug="x", h1="X")
+    seo = SimpleNamespace(
+        locale="uk",
+        title="T",
+        description="D",
+        robots="index,follow",
+        canonical_url="https://example.com/x",
+        hreflang_links=[],
+        og_locale="uk_UA",
+        og_image_url="https://example.com/og.png",
+        json_ld_raw="{}",
+    )
+    rendered = templates.env.get_template("page.html").render(
+        page=page,
+        blocks=blocks,
+        seo=seo,
+        published_landings=[],
+        site_name="WebMagic",
+        contact_telegram_url="https://t.me/webmagic_tech",
+        contact_email="hello@webmagic.tech",
+    )
+    soup = BeautifulSoup(rendered, "html.parser")
+    classes = {s.get("id"): s.get("class") for s in soup.select("main > section")}
+    assert "section-alt" not in classes["symptoms"]
+    assert "section-alt" in classes["faq"]
+    assert "section-alt" in classes["help-now"]
+    assert "section-alt" not in classes["comparison"]

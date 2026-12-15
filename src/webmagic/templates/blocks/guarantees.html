@@ -1,24 +1,33 @@
 {% from "macros/icons.html" import svg_icon %}
-<section class="section {{ tone_class }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+<section class="section risk-section"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
-    <div class="section-header">
-      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
-      <h2>{{ content.title }}</h2>
-      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
-    </div>
-
-    <div class="grid-2">
-      {% for item in content.items %}
-      <article class="card guarantee-card">
-        <div class="icon-badge icon-badge-hope">
-          {{ svg_icon(item.icon, 22) }}
+    <div class="risk-frame">
+      <div class="risk-head">
+        <div class="risk-seal" aria-hidden="true">
+          <span class="risk-seal-icon">{{ svg_icon("shield-check", 34) }}</span>
+          <span class="risk-seal-text">Без<br>ризику</span>
         </div>
         <div>
+          {% if content.eyebrow %}<span class="eyebrow eyebrow-dark">{{ content.eyebrow }}</span>{% endif %}
+          <h2>{{ content.title }}</h2>
+          {% if content.subtitle %}<p class="risk-sub">{{ content.subtitle }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="risk-grid risk-cols-{{ content.items | length }}">
+        {% for item in content.items %}
+        <article class="risk-item">
+          <span class="risk-icon">{{ svg_icon(item.icon, 26) }}</span>
           <h3>{{ item.title }}</h3>
           <p>{{ item.description }}</p>
-        </div>
-      </article>
-      {% endfor %}
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="risk-foot">
+        <span>Ціну, термін і гарантію фіксуємо до початку робіт.</span>
+        <a class="btn btn-cta" href="#cta-form">Обговорити задачу без ризику →</a>
+      </div>
     </div>
   </div>
 </section>
