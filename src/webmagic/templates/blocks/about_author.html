@@ -1,27 +1,38 @@
 <section class="section"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
     </div>
     <div class="card author-card">
       <div class="author-avatar">
         {% if content.photo_url %}
-        <img src="{{ content.photo_url }}" alt="{{ content.name }}" width="180" height="180" loading="lazy">
+        <img src="{{ content.photo_url }}" alt="{{ content.name }}" width="200" height="200" loading="lazy">
         {% else %}
-        <span aria-hidden="true">{{ content.name[:1] }}</span>
+        {# TODO: replace mock author-placeholder.svg with real photo #}
+        <img src="/static/images/author-placeholder.svg" alt="{{ content.name }}" width="200" height="200" loading="lazy">
         {% endif %}
       </div>
       <div>
         <span class="badge">{{ content.experience_badge }}</span>
         <h3>{{ content.name }}</h3>
+        {% if content.role %}
+        <p class="author-role">{{ content.role }}</p>
+        {% endif %}
         <p class="author-bio">{{ content.bio }}</p>
         {% if content.highlights %}
-        <ul class="trust-list">
+        <ul class="trust-list mb-md">
           {% for item in content.highlights %}
           <li>{{ item }}</li>
           {% endfor %}
         </ul>
         {% endif %}
+        <div class="author-actions">
+          <a class="btn btn-cta btn-sm" href="#cta-form">Обговорити задачу</a>
+          {% if content.telegram_url %}
+          <a class="btn btn-secondary btn-sm" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Написати в Telegram ↗</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

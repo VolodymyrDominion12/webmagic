@@ -1,0 +1,57 @@
+{% from "macros/icons.html" import svg_icon %}
+{% set cat_meta = {
+  "rescue": {"icon": "shield-alert", "tone": "warn", "tag": "Екстрено · до 24 год", "price": "від 2 500 грн"},
+  "audit": {"icon": "gauge", "tone": "brand", "tag": "План дій за 24–48 год", "price": "від 3 500 грн"},
+  "dev": {"icon": "bug", "tone": "brand", "tag": "Точково без перебудови", "price": "від 2 000 грн"},
+  "migration": {"icon": "arrow-right-left", "tone": "hope", "tag": "0 втрат у Google", "price": "від 2 000 грн"},
+  "ai": {"icon": "sparkles", "tone": "brand", "tag": "Запуск за 1–2 тижні", "price": "від 9 500 грн"}
+} %}
+
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Швидкий вибір рішення</span>
+      <h2>Оберіть вашу ситуацію — покажемо план і ціну</h2>
+      <p>Кожен напрямок має прозору вартість «від», бекап до старту та чіткий термін виконання.</p>
+    </div>
+
+    <div class="grid-3 situation-grid">
+      {% for landing in published_landings %}
+      {% set meta = cat_meta.get(landing.category, {"icon": "sparkles", "tone": "brand", "tag": "Інженерне рішення", "price": ""}) %}
+      {% set raw_price = landing.schema_service_json.get("offers", {}).get("lowPrice") if landing.schema_service_json else none %}
+      {% set price_text = meta.price if meta.price else (("від " ~ raw_price ~ " грн") if raw_price else "За домовленістю") %}
+      <a class="card situation-card situation-tone-{{ meta.tone }}" href="/{{ landing.slug }}">
+        <div class="situation-top">
+          <div class="icon-badge icon-badge-{{ meta.tone }}">
+            {{ svg_icon(meta.icon, 22) }}
+          </div>
+          <span class="situation-tag situation-tag-{{ meta.tone }}">{{ meta.tag }}</span>
+        </div>
+        <h3>{{ landing.h1 }}</h3>
+        <p class="situation-desc">{{ landing.seo_description }}</p>
+        <div class="situation-footer">
+          <span class="situation-price">{{ price_text }}</span>
+          <span class="situation-cta">Детальніше →</span>
+        </div>
+      </a>
+      {% endfor %}
+
+      <a class="card situation-card situation-card-custom" href="#cta-form">
+        <div class="situation-top">
+          <div class="icon-badge icon-badge-hope">
+            {{ svg_icon("help-circle", 22) }}
+          </div>
+          <span class="situation-tag situation-tag-hope">Безкоштовна підказка</span>
+        </div>
+        <h3>Не впевнені, що саме зламалось або з чого почати?</h3>
+        <p class="situation-desc">
+          Коротко опишіть симптоми або залиште посилання на сайт — безкоштовно підкажемо найкоротший шлях без зайвих робіт.
+        </p>
+        <div class="situation-footer">
+          <span class="situation-price">0 грн · діагностика</span>
+          <span class="situation-cta">Запитати інженера →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>

@@ -44,17 +44,22 @@ class PainPointItem(StrictBlockModel):
 
 
 class PainPointsBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
     subtitle: str = Field(default="", max_length=360)
     items: list[PainPointItem] = Field(min_length=2, max_length=6)
+    cta_text: str | None = Field(default=None, max_length=60)
+    cta_href: str | None = Field(default=None, max_length=200)
 
 
 class SolutionPillar(StrictBlockModel):
+    icon: str = Field(default="sparkles", min_length=1, max_length=40)
     title: str = Field(min_length=2, max_length=160)
     description: str = Field(min_length=5, max_length=400)
 
 
 class AiSolutionBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
     lead_text: str = Field(min_length=5, max_length=500)
     pillars: list[SolutionPillar] = Field(min_length=1, max_length=6)
@@ -62,6 +67,7 @@ class AiSolutionBlock(StrictBlockModel):
 
 
 class UrlCheckerBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
     subtitle: str = Field(default="", max_length=400)
     placeholder: str = Field(default="https://vash-site.com.ua", max_length=160)
@@ -76,12 +82,16 @@ class ProcessStepItem(StrictBlockModel):
 
 
 class ProcessStepsBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
     steps: list[ProcessStepItem] = Field(min_length=3, max_length=5)
+    summary_note: str | None = Field(default=None, max_length=200)
 
 
 class PricingTier(StrictBlockModel):
     name: str = Field(min_length=1, max_length=80)
+    badge_text: str | None = Field(default=None, max_length=40)
     price_label: str = Field(min_length=1, max_length=80)
     duration: str = Field(default="", max_length=80)
     is_highlighted: bool = False
@@ -90,30 +100,82 @@ class PricingTier(StrictBlockModel):
 
 
 class PricingBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
     subtitle: str = Field(default="", max_length=360)
     currency: str = Field(default="грн", max_length=16)
     tiers: list[PricingTier] = Field(min_length=1, max_length=3)
+    guarantee_note: str | None = Field(default=None, max_length=260)
 
 
 class CaseItem(StrictBlockModel):
     niche: str = Field(min_length=2, max_length=140)
+    platform: str | None = Field(default=None, max_length=60)
+    duration: str | None = Field(default=None, max_length=60)
     before: str = Field(min_length=5, max_length=450)
     after: str = Field(min_length=5, max_length=450)
     metric_badge: str = Field(min_length=1, max_length=80)
 
 
 class CasesBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
     items: list[CaseItem] = Field(min_length=1, max_length=6)
 
 
+class StatCardItem(StrictBlockModel):
+    value: str = Field(min_length=1, max_length=36)
+    label: str = Field(min_length=2, max_length=100)
+    note: str | None = Field(default=None, max_length=120)
+
+
+class StatsBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
+    items: list[StatCardItem] = Field(min_length=2, max_length=4)
+    logos: list[str] = Field(default_factory=list, max_length=10)
+
+
+class TestimonialItem(StrictBlockModel):
+    author_name: str = Field(min_length=2, max_length=100)
+    role_or_niche: str = Field(min_length=2, max_length=120)
+    quote: str = Field(min_length=10, max_length=600)
+    result_badge: str | None = Field(default=None, max_length=80)
+    rating: int = Field(default=5, ge=1, le=5)
+    avatar_initials: str | None = Field(default=None, max_length=4)
+
+
+class TestimonialsBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
+    items: list[TestimonialItem] = Field(min_length=1, max_length=6)
+
+
+class GuaranteeItem(StrictBlockModel):
+    icon: str = Field(default="shield-check", min_length=1, max_length=40)
+    title: str = Field(min_length=2, max_length=140)
+    description: str = Field(min_length=5, max_length=360)
+
+
+class GuaranteesBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
+    title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
+    items: list[GuaranteeItem] = Field(min_length=2, max_length=6)
+
+
 class AboutAuthorBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
     name: str = Field(min_length=2, max_length=120)
+    role: str | None = Field(default=None, max_length=120)
     experience_badge: str = Field(min_length=2, max_length=120)
     bio: str = Field(min_length=10, max_length=800)
     photo_url: str | None = Field(default=None, max_length=300)
+    telegram_url: str | None = Field(default=None, max_length=300)
     highlights: list[str] = Field(default_factory=list, max_length=6)
 
 
@@ -123,16 +185,21 @@ class FaqItem(StrictBlockModel):
 
 
 class FaqBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=180)
+    subtitle: str = Field(default="", max_length=320)
     items: list[FaqItem] = Field(min_length=1, max_length=15)
 
 
 class CtaFormBlock(StrictBlockModel):
+    eyebrow: str | None = Field(default=None, max_length=60)
     title: str = Field(min_length=2, max_length=200)
     subtitle: str = Field(default="", max_length=360)
     submit_text: str = Field(min_length=1, max_length=80)
     show_site_url_field: bool = True
     telegram_url: str | None = Field(default=None, max_length=300)
+    next_steps: list[str] = Field(default_factory=list, max_length=4)
+    response_guarantee: str | None = Field(default=None, max_length=180)
 
 
 @dataclass(frozen=True)
@@ -151,6 +218,13 @@ BLOCK_REGISTRY: dict[str, BlockDefinition] = {
         template_path="blocks/hero.html",
         label_uk="Перший екран (Hero)",
         icon="sparkles",
+    ),
+    "stats": BlockDefinition(
+        block_type="stats",
+        schema_cls=StatsBlock,
+        template_path="blocks/stats.html",
+        label_uk="Цифри і платформи",
+        icon="bar-chart",
     ),
     "pain_points": BlockDefinition(
         block_type="pain_points",
@@ -187,12 +261,26 @@ BLOCK_REGISTRY: dict[str, BlockDefinition] = {
         label_uk="Пакети та ціни",
         icon="tag",
     ),
+    "guarantees": BlockDefinition(
+        block_type="guarantees",
+        schema_cls=GuaranteesBlock,
+        template_path="blocks/guarantees.html",
+        label_uk="Гарантії та безпека",
+        icon="shield-check",
+    ),
     "cases": BlockDefinition(
         block_type="cases",
         schema_cls=CasesBlock,
         template_path="blocks/cases.html",
         label_uk="Кейси Було → Стало",
         icon="trending-up",
+    ),
+    "testimonials": BlockDefinition(
+        block_type="testimonials",
+        schema_cls=TestimonialsBlock,
+        template_path="blocks/testimonials.html",
+        label_uk="Відгуки клієнтів",
+        icon="message-square-quote",
     ),
     "about_author": BlockDefinition(
         block_type="about_author",

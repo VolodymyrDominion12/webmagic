@@ -1,19 +1,30 @@
+{% from "macros/icons.html" import svg_icon %}
 <section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
       <p>{{ content.lead_text }}</p>
     </div>
     <div class="grid-3">
       {% for pillar in content.pillars %}
-      <article class="card">
+      <article class="card solution-card">
+        <div class="solution-card-head">
+          <div class="icon-badge icon-badge-brand">
+            {{ svg_icon(pillar.icon if pillar.icon is defined else "sparkles", 20) }}
+          </div>
+          <span class="solution-index">0{{ loop.index }}</span>
+        </div>
         <h3>{{ pillar.title }}</h3>
         <p>{{ pillar.description }}</p>
       </article>
       {% endfor %}
     </div>
     {% if content.reassurance_note %}
-    <div class="reassurance-box">{{ content.reassurance_note }}</div>
+    <div class="reassurance-box reassurance-flex">
+      <span class="reassurance-icon">{{ svg_icon("shield-check", 22) }}</span>
+      <span>{{ content.reassurance_note }}</span>
+    </div>
     {% endif %}
   </div>
 </section>

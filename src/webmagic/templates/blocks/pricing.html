@@ -1,12 +1,17 @@
+{% from "macros/icons.html" import svg_icon %}
 <section class="section" id="{{ anchor_id or 'pricing' }}">
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
       {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
     </div>
-    <div class="grid-3">
+    <div class="grid-3 pricing-grid">
       {% for tier in content.tiers %}
-      <article class="card{% if tier.is_highlighted %} card-highlight{% endif %}">
+      <article class="card pricing-card{% if tier.is_highlighted %} card-highlight{% endif %}">
+        {% if tier.badge_text or tier.is_highlighted %}
+        <span class="pricing-badge">{{ tier.badge_text or "Найпопулярніший" }}</span>
+        {% endif %}
         <h3>{{ tier.name }}</h3>
         <div class="price-value">{{ tier.price_label }}</div>
         {% if tier.duration %}<div class="price-duration">{{ tier.duration }}</div>{% endif %}
@@ -15,9 +20,17 @@
           <li>{{ feature }}</li>
           {% endfor %}
         </ul>
-        <a class="btn {% if tier.is_highlighted %}btn-primary{% else %}btn-secondary{% endif %}" href="#cta-form" data-select-package="{{ tier.name }}">{{ tier.cta_text }}</a>
+        <a
+          class="btn {% if tier.is_highlighted %}btn-cta{% else %}btn-secondary{% endif %} pricing-cta"
+          href="#cta-form"
+          data-select-package="{{ tier.name }}"
+        >{{ tier.cta_text }}</a>
       </article>
       {% endfor %}
+    </div>
+    <div class="pricing-guarantee-bar">
+      <span class="reassurance-icon">{{ svg_icon("shield-check", 20) }}</span>
+      <span>{{ content.guarantee_note or "Фіксуємо точну вартість до старту робіт · Повний бекап перед змінами · Гарантія 30 днів" }}</span>
     </div>
   </div>
 </section>

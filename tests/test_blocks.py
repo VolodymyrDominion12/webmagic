@@ -8,12 +8,15 @@ from webmagic.web.templating import templates
 
 EXPECTED_BLOCK_TYPES = {
     "hero",
+    "stats",
     "pain_points",
     "ai_solution",
     "url_checker",
     "process_steps",
     "pricing",
+    "guarantees",
     "cases",
+    "testimonials",
     "about_author",
     "faq",
     "cta_form",
@@ -89,6 +92,37 @@ VALID_SAMPLES: dict[str, dict[str, object]] = {
                 "after": "Чистий код за 1 день.",
                 "metric_badge": "9 годин",
             }
+        ],
+    },
+    "stats": {
+        "title": f"Цифри {XSS_SNIPPET}",
+        "subtitle": "Короткий підзаголовок.",
+        "items": [
+            {"value": "15+ років", "label": "досвіду", "note": "Python & Linux"},
+            {"value": "30 днів", "label": "гарантія", "note": "на роботи"},
+        ],
+        "logos": ["WordPress", "OpenCart"],
+    },
+    "testimonials": {
+        "title": f"Відгуки {XSS_SNIPPET}",
+        "subtitle": "Клієнти про нас.",
+        "items": [
+            {
+                "author_name": "Олександр К.",
+                "role_or_niche": "OpenCart магазин",
+                "quote": "Все виправлено швидко і без втрати позицій.",
+                "result_badge": "9 годин",
+                "rating": 5,
+                "avatar_initials": "ОК",
+            }
+        ],
+    },
+    "guarantees": {
+        "title": f"Гарантії {XSS_SNIPPET}",
+        "subtitle": "Без ризику.",
+        "items": [
+            {"icon": "database-backup", "title": "Бекап", "description": "Робимо до старту."},
+            {"icon": "shield-check", "title": "Гарантія", "description": "30 днів після здачі."},
         ],
     },
     "about_author": {
@@ -215,3 +249,88 @@ def test_hero_extended_fields_and_light_theme() -> None:
                 ],
             },
         )
+
+
+def test_cta_form_renders_two_required_fields_and_optional_details() -> None:
+    model = validate_block_content(
+        "cta_form",
+        {
+            **VALID_SAMPLES["cta_form"],
+            "eyebrow": "Старт",
+            "next_steps": ["Крок 1", "Крок 2"],
+            "response_guarantee": "Відповідь за 15 хв",
+        },
+    )
+    rendered = templates.env.get_template("blocks/cta_form.html").render(
+        content=model, anchor_id="cta-form"
+    )
+    soup = BeautifulSoup(rendered, "html.parser")
+    required_inputs = soup.select("form[data-lead-form] [required]")
+    assert len(required_inputs) == 2
+    assert {el.get("name") for el in required_inputs} == {"client_name", "contact"}
+    assert soup.select_one("#cta-extra-details") is not None
+    assert "Відповідь за 15 хв" in rendered
+
+
+def test_home_hub_places_services_right_after_hero() -> None:
+    from types import SimpleNamespace
+
+    seo = SimpleNamespace(
+        locale="uk",
+        og_locale="uk_UA",
+        title="WebMagic",
+        description="Desc",
+        robots="index,follow",
+        canonical_url="https://webmagic.tech/",
+        og_image_url="https://webmagic.tech/static/images/og-default.svg",
+        hreflang_links=[],
+        json_ld_raw="{}",
+    )
+    page = SimpleNamespace(slug="", page_type="home", h1="Home H1")
+    blocks = [
+        SimpleNamespace(
+            block_type="hero",
+            anchor_id="top",
+            template_path=BLOCK_REGISTRY["hero"].template_path,
+            content=validate_block_content("hero", VALID_SAMPLES["hero"]),
+        ),
+        SimpleNamespace(
+            block_type="cta_form",
+            anchor_id="cta-form",
+            template_path=BLOCK_REGISTRY["cta_form"].template_path,
+            content=validate_block_content("cta_form", VALID_SAMPLES["cta_form"]),
+        ),
+    ]
+    landings = [
+        SimpleNamespace(
+            slug="likuvannya-sajtiv-vid-virusiv",
+            category="rescue",
+            h1="Лікування сайтів від вірусів",
+            seo_description="Опис лікування.",
+            schema_service_json={"offers": {"lowPrice": "2500"}},
+        ),
+        SimpleNamespace(
+            slug="audit-sajtu",
+            category="audit",
+            h1="Технічний аудит сайту",
+            seo_description="Опис аудиту.",
+            schema_service_json={"offers": {"lowPrice": "3500"}},
+        ),
+    ]
+    rendered = templates.env.get_template("page.html").render(
+        page=page,
+        blocks=blocks,
+        seo=seo,
+        published_landings=landings,
+        site_name="WebMagic",
+        contact_telegram_url="https://t.me/webmagic_tech",
+        contact_email="hello@webmagic.tech",
+    )
+    soup = BeautifulSoup(rendered, "html.parser")
+    sections = soup.select("main > section")
+    assert len(sections) == 3
+    assert sections[0].get("id") == "top"
+    assert sections[1].get("id") == "services"
+    assert sections[2].get("id") == "cta-form"
+    assert len(soup.select(".situation-card")) == 3  # 2 landings + custom card
+    assert len(soup.find_all("h1")) == 1

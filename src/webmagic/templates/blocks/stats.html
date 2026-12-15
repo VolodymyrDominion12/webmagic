@@ -1,0 +1,30 @@
+<section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+      <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
+    </div>
+
+    <div class="stats-grid">
+      {% for item in content.items %}
+      <article class="stat-card">
+        <div class="stat-value">{{ item.value }}</div>
+        <div class="stat-label">{{ item.label }}</div>
+        {% if item.note %}<div class="stat-note">{{ item.note }}</div>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if content.logos %}
+    <div class="platform-strip" aria-label="Платформи та технології">
+      <span class="platform-strip-label">Працюємо з:</span>
+      <ul class="platform-pills">
+        {% for logo in content.logos %}
+        <li class="platform-pill">{{ logo }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,12 +1,21 @@
 <section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
     </div>
     <div class="grid-2">
       {% for item in content.items %}
-      <article class="card">
-        <span class="metric-badge">{{ item.metric_badge }}</span>
+      <article class="card case-card">
+        <div class="case-head">
+          <span class="metric-badge">{{ item.metric_badge }}</span>
+          {% if item.platform or item.duration %}
+          <span class="case-meta">
+            {{ item.platform or "" }}{% if item.platform and item.duration %} · {% endif %}{{ item.duration or "" }}
+          </span>
+          {% endif %}
+        </div>
         <h3>{{ item.niche }}</h3>
         <div class="case-diff">
           <div class="case-before"><strong>Було:</strong> {{ item.before }}</div>

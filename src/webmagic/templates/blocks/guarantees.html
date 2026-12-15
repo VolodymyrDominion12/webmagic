@@ -1,0 +1,24 @@
+{% from "macros/icons.html" import svg_icon %}
+<section class="section"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+      <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
+    </div>
+
+    <div class="grid-2">
+      {% for item in content.items %}
+      <article class="card guarantee-card">
+        <div class="icon-badge icon-badge-hope">
+          {{ svg_icon(item.icon, 22) }}
+        </div>
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.description }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

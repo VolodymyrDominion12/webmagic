@@ -58,12 +58,14 @@ UK_TRANSLIT: dict[str, str] = {
 
 WEBMAGIC_SYSTEM_PROMPT = """Ти — головний інженер-копірайтер платформи WebMagic (webmagic.tech).
 Автор сервісу — Python/Web інженер із 15+ роками досвіду, який використовує сучасний ШІ, щоб
-позбавляти малий та середній бізнес (МСБ) технічних проблем швидко, прозоро і без болючих перебудов.
+вирішувати технічні проблеми сайтів МСБ за 24–72 години без переробки з нуля.
 
 Тон комунікації (ОБОВ'ЯЗКОВО):
-- Спокійний, теплий, людяний, дає надію. Жодного залякування чи агресивного маркетингу.
-- Пояснюй простою мовою власника бізнесу, чому НЕ потрібно зносити сайт і будувати все з нуля.
-- Підкреслюй поєднання: швидкість ШІ + контроль інженера (15+ років) + обов'язковий бекап.
+- Впевнений, предметний, орієнтований на конверсію («Біль → Результат → Гарантія»).
+- У заголовках: конкретна вигода + термін або ціна «від». Без води й загальних фраз.
+- Пояснюй простою мовою власника бізнесу, чому НЕ потрібно переписувати сайт за $3 000.
+- Підкреслюй гарантії: фіксована ціна до старту, повний бекап до першої правки, гарантія 30 днів.
+- У FAQ закривай заперечення («дані/SEO», «дорого чи переробка», «якщо проблема повернеться»).
 
 Поверни ЛИШЕ валідний JSON-об'єкт точно такої структури:
 {
@@ -157,12 +159,12 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                 "block_type": "hero",
                 "anchor_id": "top",
                 "content": {
-                    "badge": "WebMagic · 15+ років досвіду + ШІ без стресу",
+                    "badge": "WebMagic · 15+ років досвіду + ШІ · Результат із гарантією",
                     "headline": h1[:215],
                     "subheadline": (
-                        f"Спеціально для {req.target_audience.lower()}: діагностуємо першопричину "
-                        "за допомогою ШІ та акуратно вирішуємо проблему без дорогої перебудови "
-                        "всього сайту."
+                        f"Спеціально для {req.target_audience.lower()}: знаходимо першопричину "
+                        "за допомогою ШІ та вирішуємо задачу без дорогої перебудови всього сайту "
+                        "— з бекапом і фіксованою ціною до старту."
                     ),
                     "primary_cta_text": "Перевірити сайт безкоштовно",
                     "primary_cta_href": "#url-checker",
@@ -170,8 +172,32 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                     "secondary_cta_href": settings.contact_telegram_url,
                     "trust_bullets": [
                         "Повний бекап до початку змін",
-                        f"Прозорий старт {req.price_hint}",
-                        "Прямий зв'язок із Senior-інженером",
+                        f"Фіксована ціна до старту ({req.price_hint})",
+                        "Гарантія 30 днів на виконані роботи",
+                    ],
+                    "theme": "dark",
+                    "price_hint": f"{req.price_hint} · діагностика і план за 24 год",
+                    "proof_badge": "Приклад результату (чернетка)",
+                    "proof_title": "Орієнтовний ефект після точкового втручання",
+                    "proof_items": [
+                        {
+                            "label": "Швидкість (LCP)",
+                            "before": "4.6 с",
+                            "after": "1.2 с",
+                            "status": "ok",
+                        },
+                        {
+                            "label": "Стабільність і SEO",
+                            "before": "Є помилки",
+                            "after": "100% в нормі",
+                            "status": "ok",
+                        },
+                    ],
+                    "stats": [
+                        {"value": "15+ років", "label": "інженерного досвіду"},
+                        {"value": "24 год", "label": "старт і фіксація ціни"},
+                        {"value": "100%", "label": "бекап до першої правки"},
+                        {"value": "30 днів", "label": "гарантія на роботи"},
                     ],
                 },
             },
@@ -179,6 +205,7 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                 "block_type": "pain_points",
                 "anchor_id": "symptoms",
                 "content": {
+                    "eyebrow": "Впізнаєте симптоми?",
                     "title": "Знайома ситуація?",
                     "subtitle": (
                         "Не поспішайте робити болючу перебудову з нуля — більшість таких проблем "
@@ -294,9 +321,13 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                 "block_type": "pricing",
                 "anchor_id": "pricing",
                 "content": {
+                    "eyebrow": "Прозорі тарифи",
                     "title": "Прозорі пакети без прихованих доплат",
                     "subtitle": "Точну вартість фіксуємо після короткої безкоштовної діагностики.",
                     "currency": "грн",
+                    "guarantee_note": (
+                        "Фіксована ціна до старту · Повний бекап перед змінами · Гарантія 30 днів"
+                    ),
                     "tiers": [
                         {
                             "name": "Базовий старт",
@@ -312,6 +343,7 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                         },
                         {
                             "name": "Оптимальний",
+                            "badge_text": "Найпопулярніший",
                             "price_label": "індивідуально після оцінки",
                             "duration": "2–4 дні",
                             "is_highlighted": True,
@@ -319,7 +351,7 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                                 "Усе з пакету «Базовий старт»",
                                 "Оптимізація швидкості та базовий захист",
                                 "Перевірка SEO-тегів та 301-редиректів",
-                                "30 днів післяпроєктної підтримки",
+                                "30 днів гарантійної підтримки",
                             ],
                             "cta_text": "Обрати Оптимальний",
                         },
@@ -330,6 +362,7 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                 "block_type": "faq",
                 "anchor_id": "faq",
                 "content": {
+                    "eyebrow": "Часті питання",
                     "title": "Часті питання",
                     "items": [
                         {
@@ -346,6 +379,13 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                                 "причиною проблеми, економлячи ваш бюджет і час."
                             ),
                         },
+                        {
+                            "question": "Що якщо після завершення робіт проблема повернеться?",
+                            "answer": (
+                                "Діє 30-денна гарантія: якщо недолік повториться "
+                                "по нашій частині — виправимо безкоштовно."
+                            ),
+                        },
                     ],
                 },
             },
@@ -353,11 +393,18 @@ def _build_local_template_payload(req: AiDraftRequest) -> dict[str, Any]:
                 "block_type": "cta_form",
                 "anchor_id": "cta-form",
                 "content": {
-                    "title": "Опишіть вашу ситуацію — запропоную найлегший план дій",
-                    "subtitle": "Відповідаю особисто у робочий час протягом 1–2 годин.",
+                    "eyebrow": "Безкоштовний старт",
+                    "title": "Отримайте діагноз і точну вартість за 15–60 хвилин",
+                    "subtitle": "Залиште ім'я та контакт — решту уточнимо у зручному месенджері.",
                     "submit_text": "Отримати безкоштовну оцінку",
                     "show_site_url_field": True,
                     "telegram_url": settings.contact_telegram_url,
+                    "next_steps": [
+                        "Оглядаємо вашу ситуацію або сайт без втручання",
+                        "Називаємо причину, фіксовану ціну та термін",
+                        "Ви приймаєте рішення — без тиску та спаму",
+                    ],
+                    "response_guarantee": "Відповідь інженера у робочий час за 15–60 хв",
                 },
             },
         ],
@@ -368,18 +415,30 @@ def _build_user_prompt(req: AiDraftRequest) -> str:
     schema_hint = {
         "hero": (
             "badge, headline, subheadline, primary_cta_text, primary_cta_href, "
-            "secondary_cta_text, secondary_cta_href, trust_bullets (list[str])"
+            "secondary_cta_text, secondary_cta_href, trust_bullets (list[str]), "
+            "price_hint (optional)"
         ),
-        "pain_points": "title, subtitle, items (2..6 of {icon, title, description})",
-        "ai_solution": "title, lead_text, pillars (1..6 of {title, description}), reassurance_note",
+        "pain_points": (
+            "eyebrow (optional), title, subtitle, items (2..6 of {icon, title, description})"
+        ),
+        "ai_solution": (
+            "eyebrow (optional), title, lead_text, pillars (1..6 of {title, description}), "
+            "reassurance_note"
+        ),
         "url_checker": "title, subtitle, placeholder, button_text, privacy_note",
-        "process_steps": "title, steps (3..5 of {step_number, title, description})",
-        "pricing": (
-            "title, subtitle, currency, tiers (1..3 of {name, price_label, duration, "
-            "is_highlighted, features, cta_text})"
+        "process_steps": (
+            "eyebrow (optional), title, steps (3..5 of {step_number, title, description})"
         ),
-        "faq": "title, items (1..10 of {question, answer})",
-        "cta_form": "title, subtitle, submit_text, show_site_url_field (bool), telegram_url",
+        "pricing": (
+            "eyebrow (optional), title, subtitle, currency, guarantee_note (optional), "
+            "tiers (1..3 of {name, badge_text, price_label, duration, is_highlighted, "
+            "features, cta_text})"
+        ),
+        "faq": "eyebrow (optional), title, items (1..10 of {question, answer})",
+        "cta_form": (
+            "eyebrow (optional), title, subtitle, submit_text, show_site_url_field (bool), "
+            "telegram_url, next_steps (list[str]), response_guarantee"
+        ),
     }
     keywords_str = ", ".join(req.seo_keywords) if req.seo_keywords else "підбери сам"
     schema_json = json.dumps(schema_hint, ensure_ascii=False, indent=2)

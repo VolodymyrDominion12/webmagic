@@ -27,6 +27,8 @@
 
     var siteVal = trigger.getAttribute("data-prefill-site");
     if (siteVal) {
+      var extraDetails = document.getElementById("cta-extra-details");
+      if (extraDetails) extraDetails.open = true;
       var siteInput = form.querySelector('input[name="site_url"]');
       if (siteInput) siteInput.value = siteVal;
     }
@@ -39,6 +41,19 @@
     if (pkgVal) {
       var pkgInput = form.querySelector('input[name="selected_package"]');
       if (pkgInput) pkgInput.value = pkgVal;
+      var pill = document.getElementById("selected-package-pill");
+      var pillName = document.getElementById("selected-package-name");
+      if (pill && pillName) {
+        pillName.textContent = pkgVal;
+        pill.hidden = false;
+      }
+    }
+  });
+
+  document.addEventListener("htmx:afterSwap", function (ev) {
+    if (ev.target && ev.target.id === "lead-form-wrap") {
+      var pill = document.getElementById("selected-package-pill");
+      if (pill) pill.hidden = true;
     }
   });
 

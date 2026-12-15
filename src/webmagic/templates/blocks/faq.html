@@ -1,7 +1,9 @@
 <section class="section section-alt" id="{{ anchor_id or 'faq' }}">
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
     </div>
     <div class="faq-list">
       {% for item in content.items %}
@@ -11,5 +13,8 @@
       </details>
       {% endfor %}
     </div>
+    <p class="faq-footer-note">
+      Не знайшли відповіді? <a href="#cta-form">Запитайте напряму у формі нижче →</a>
+    </p>
   </div>
 </section>

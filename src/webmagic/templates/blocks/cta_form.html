@@ -1,52 +1,93 @@
-<section class="section" id="{{ anchor_id or 'cta-form' }}">
+{% from "macros/icons.html" import svg_icon %}
+{% set next_steps = content.next_steps if content.next_steps else [
+  "Оглядаємо вашу ситуацію або сайт безкоштовно",
+  "Називаємо точну причину, фіксовану ціну та термін",
+  "Ви приймаєте рішення — без тиску й спаму"
+] %}
+
+<section class="section cta-section-accent" id="{{ anchor_id or 'cta-form' }}">
   <div class="container">
-    <div class="cta-box">
-      <h2 class="cta-title">{{ content.title }}</h2>
-      {% if content.subtitle %}<p class="text-muted">{{ content.subtitle }}</p>{% endif %}
-      <div id="lead-form-wrap">
-      <form
-        class="form-grid"
-        action="/api/v1/leads"
-        method="post"
-        data-lead-form
-        hx-post="/api/v1/leads"
-        hx-target="#lead-form-wrap"
-        hx-swap="innerHTML"
-      >
-        <input type="hidden" name="source_slug" value="{{ page.slug if page is defined else '' }}">
-        <input type="hidden" name="selected_package" value="">
-        <input type="hidden" name="audit_run_id" value="">
-        <input type="hidden" name="utm_source" value="">
-        <input type="hidden" name="utm_medium" value="">
-        <input type="hidden" name="utm_campaign" value="">
-        <input type="hidden" name="utm_term" value="">
-        <input type="hidden" name="referrer" value="">
-        <input class="hp-field" type="text" name="website_hp" tabindex="-1" autocomplete="off">
-        <div>
-          <label class="form-label" for="lead-name">Як до вас звертатися?</label>
-          <input id="lead-name" class="input" type="text" name="client_name" required placeholder="Олександр">
+    <div class="cta-grid">
+      <div class="cta-info">
+        {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+        <h2 class="cta-title">{{ content.title }}</h2>
+        {% if content.subtitle %}<p class="cta-subtitle">{{ content.subtitle }}</p>{% endif %}
+
+        <div class="cta-steps-card">
+          <p class="cta-steps-heading">Що буде після заявки:</p>
+          <ol class="cta-next-steps">
+            {% for step in next_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
         </div>
-        <div>
-          <label class="form-label" for="lead-contact">Telegram, телефон або email</label>
-          <input id="lead-contact" class="input" type="text" name="contact" required placeholder="@username або +380...">
+
+        <div class="cta-guarantee-chip">
+          <span class="reassurance-icon">{{ svg_icon("zap", 18) }}</span>
+          <span>{{ content.response_guarantee or "Особиста відповідь інженера у робочий час за 15–60 хв" }}</span>
         </div>
-        {% if content.show_site_url_field %}
-        <div>
-          <label class="form-label" for="lead-site">Адреса сайту (необов'язково)</label>
-          <input id="lead-site" class="input" type="url" name="site_url" placeholder="https://vash-site.com.ua">
+      </div>
+
+      <div class="cta-box">
+        <div id="selected-package-pill" class="selected-package-pill" hidden>
+          Обраний пакет: <strong id="selected-package-name"></strong>
         </div>
-        {% endif %}
-        <div>
-          <label class="form-label" for="lead-problem">Коротко опишіть задачу або проблему</label>
-          <textarea id="lead-problem" class="input" name="problem_description" rows="3" placeholder="Наприклад: сайт почав перенаправляти на чужі сторінки / потрібно перенести з Tilda..."></textarea>
+
+        <div id="lead-form-wrap">
+          <form
+            class="form-grid"
+            action="/api/v1/leads"
+            method="post"
+            data-lead-form
+            hx-post="/api/v1/leads"
+            hx-target="#lead-form-wrap"
+            hx-swap="innerHTML"
+          >
+            <input type="hidden" name="source_slug" value="{{ page.slug if page is defined else '' }}">
+            <input type="hidden" name="selected_package" value="">
+            <input type="hidden" name="audit_run_id" value="">
+            <input type="hidden" name="utm_source" value="">
+            <input type="hidden" name="utm_medium" value="">
+            <input type="hidden" name="utm_campaign" value="">
+            <input type="hidden" name="utm_term" value="">
+            <input type="hidden" name="referrer" value="">
+            <input class="hp-field" type="text" name="website_hp" tabindex="-1" autocomplete="off">
+
+            <div>
+              <label class="form-label" for="lead-name">Як до вас звертатися? *</label>
+              <input id="lead-name" class="input" type="text" name="client_name" required placeholder="Олександр">
+            </div>
+
+            <div>
+              <label class="form-label" for="lead-contact">Telegram, телефон або email *</label>
+              <input id="lead-contact" class="input" type="text" name="contact" required placeholder="@username або +380...">
+            </div>
+
+            <details class="cta-extra-details" id="cta-extra-details">
+              <summary>Додати адресу сайту або деталі (необов'язково)</summary>
+              <div class="cta-extra-fields">
+                {% if content.show_site_url_field %}
+                <div>
+                  <label class="form-label" for="lead-site">Адреса сайту</label>
+                  <input id="lead-site" class="input" type="url" name="site_url" placeholder="https://vash-site.com.ua">
+                </div>
+                {% endif %}
+                <div>
+                  <label class="form-label" for="lead-problem">Коротко опишіть задачу або проблему</label>
+                  <textarea id="lead-problem" class="input" name="problem_description" rows="3" placeholder="Наприклад: сайт перенаправляє на чужі сторінки / потрібно перенести з Tilda..."></textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="cta-actions">
+              <button class="btn btn-cta btn-lg cta-submit-btn" type="submit">{{ content.submit_text }}</button>
+              {% if content.telegram_url %}
+              <a class="btn btn-secondary cta-tg-btn" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Або написати в Telegram ↗</a>
+              {% endif %}
+            </div>
+            <p class="cta-privacy-note">Конфіденційно · Без спаму та нав'язливих дзвінків</p>
+          </form>
         </div>
-        <div class="cta-actions">
-          <button class="btn btn-cta" type="submit">{{ content.submit_text }}</button>
-          {% if content.telegram_url %}
-          <a class="btn btn-secondary" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Або написати в Telegram</a>
-          {% endif %}
-        </div>
-      </form>
       </div>
     </div>
   </div>

@@ -1,16 +1,21 @@
 <section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
   <div class="container">
     <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
     </div>
-    <div class="grid-2">
+    <ol class="process-timeline process-cols-{{ content.steps | length }}">
       {% for step in content.steps %}
-      <article class="card">
+      <li class="card process-step-card">
         <div class="step-num">{{ step.step_number }}</div>
         <h3>{{ step.title }}</h3>
         <p>{{ step.description }}</p>
-      </article>
+      </li>
       {% endfor %}
-    </div>
+    </ol>
+    {% if content.summary_note %}
+    <div class="process-summary">{{ content.summary_note }}</div>
+    {% endif %}
   </div>
 </section>

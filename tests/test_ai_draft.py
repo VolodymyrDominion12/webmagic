@@ -84,6 +84,32 @@ async def test_gemini_provider_requires_api_key() -> None:
         await gem.generate_json("sys", "usr")
 
 
+def test_local_template_and_seed_landings_validate_strictly() -> None:
+    from webmagic.domain.blocks import validate_block_content
+    from webmagic.services.ai_draft import GeneratedLandingDraft
+    from webmagic.services.seed_landings import get_additional_landings_seed_data
+
+    payload = _build_local_template_payload(
+        AiDraftRequest(
+            business_pain="Сайт повільно відкривається і втрачає заявки з реклами.",
+            target_audience="Власники інтернет-магазинів",
+            seo_keywords=["прискорення сайту"],
+            price_hint="від 3 000 грн",
+            category="dev",
+        )
+    )
+    draft = GeneratedLandingDraft.model_validate(payload)
+    assert len(draft.blocks) == 8
+    for block in draft.blocks:
+        validate_block_content(block.block_type, block.content)
+
+    landings = get_additional_landings_seed_data()
+    assert len(landings) == 4
+    for spec in landings:
+        for b_type, _anchor, content in spec["blocks"]:
+            validate_block_content(b_type, content)
+
+
 @pytest.mark.skipif(
     not INTEGRATION_DB_URL,
     reason="Set TEST_DATABASE_URL to run PostgreSQL Phase 4 integration tests.",

@@ -2,39 +2,33 @@
 
 {% block content %}
   {% set has_hero = blocks | selectattr("block_type", "equalto", "hero") | list | length > 0 %}
+  {% set is_home_hub = page.page_type == "home" and published_landings %}
+  {% set ns = namespace(services_rendered=false) %}
+
   {% if not has_hero %}
   <section class="hero hero-dark">
     <div class="container hero-inner">
       <h1>{{ page.h1 }}</h1>
     </div>
   </section>
+  {% if is_home_hub %}
+    {% include "partials/home_services.html" %}
+    {% set ns.services_rendered = true %}
+  {% endif %}
   {% endif %}
 
   {% for block in blocks %}
     {% set content = block.content %}
     {% set anchor_id = block.anchor_id %}
     {% include block.template_path %}
+
+    {% if is_home_hub and not ns.services_rendered and block.block_type == "hero" %}
+      {% include "partials/home_services.html" %}
+      {% set ns.services_rendered = true %}
+    {% endif %}
   {% endfor %}
 
-  {% if page.page_type == "home" and published_landings %}
-  <section class="section section-alt" id="services">
-    <div class="container">
-      <div class="section-header">
-        <h2>Готові рішення під конкретні болі бізнесу</h2>
-        <p>Оберіть вашу ситуацію — кожен напрямок має прозорий план дій і безболісний старт.</p>
-      </div>
-      <div class="grid-3">
-        {% for landing in published_landings %}
-        <article class="card">
-          <h3><a href="/{{ landing.slug }}">{{ landing.h1 }}</a></h3>
-          <p>{{ landing.seo_description }}</p>
-          <p class="mt-sm">
-            <a class="btn btn-secondary btn-sm" href="/{{ landing.slug }}">Детальніше →</a>
-          </p>
-        </article>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
+  {% if is_home_hub and not ns.services_rendered %}
+    {% include "partials/home_services.html" %}
   {% endif %}
 {% endblock %}

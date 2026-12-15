@@ -1,0 +1,36 @@
+<section class="section section-alt"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="section-header">
+      {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
+      <h2>{{ content.title }}</h2>
+      {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}
+    </div>
+
+    <div class="grid-3">
+      {% for item in content.items %}
+      <article class="card testimonial-card">
+        <div class="testimonial-top">
+          <div class="testimonial-stars" aria-label="Оцінка {{ item.rating }} з 5">
+            {% for _ in range(item.rating) %}★{% endfor %}
+          </div>
+          {% if item.result_badge %}
+          <span class="metric-badge metric-badge-hope">{{ item.result_badge }}</span>
+          {% endif %}
+        </div>
+
+        <blockquote class="testimonial-quote">«{{ item.quote }}»</blockquote>
+
+        <div class="testimonial-author">
+          <div class="testimonial-avatar" aria-hidden="true">
+            {{ item.avatar_initials or item.author_name[:2] | upper }}
+          </div>
+          <div>
+            <div class="testimonial-name">{{ item.author_name }}</div>
+            <div class="testimonial-role">{{ item.role_or_niche }}</div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
