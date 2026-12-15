@@ -1,7 +1,7 @@
 {% from "macros/icons.html" import svg_icon %}
-<section class="section" id="{{ anchor_id or 'pricing' }}">
+<section class="section {{ tone_class }}" id="{{ anchor_id or 'pricing' }}">
   <div class="container">
-    <div class="section-header">
+    <div class="section-header section-header-center">
       {% if content.eyebrow %}<span class="eyebrow">{{ content.eyebrow }}</span>{% endif %}
       <h2>{{ content.title }}</h2>
       {% if content.subtitle %}<p>{{ content.subtitle }}</p>{% endif %}

@@ -7,7 +7,7 @@
 {# TODO: replace fallback mock proof_items and stats with verified per-page metrics in DB/seed #}
 {% set hero_stats = content.stats if content.stats else [
   {"value": "15+ років", "label": "інженерного досвіду"},
-  {"value": "180+", "label": "врятованих сайтів (мок)"},
+  {"value": "0 грн", "label": "діагностика та оцінка"},
   {"value": "до 24 год", "label": "діагностика і старт"},
   {"value": "30 днів", "label": "гарантія на роботи"}
 ] %}
@@ -52,7 +52,7 @@
           <div class="hero-proof-dots" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-          <span class="hero-proof-badge">{{ content.proof_badge or "Приклад діагностики (мок)" }}</span>
+          <span class="hero-proof-badge">{{ content.proof_badge or "Приклад діагностики" }}</span>
         </div>
 
         <p class="hero-proof-title">{{ content.proof_title or "Результат після точкового втручання" }}</p>
@@ -85,5 +85,16 @@
       </div>
       {% endfor %}
     </div>
+
+    {% if content.platforms %}
+    <div class="hero-platforms" aria-label="Платформи та технології">
+      <span class="hero-platforms-label">Працюємо з:</span>
+      <ul class="hero-platforms-list">
+        {% for platform in content.platforms %}
+        <li>{{ platform }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
   </div>
 </section>

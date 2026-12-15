@@ -14,7 +14,7 @@
   --ink-muted: #475569;
   --ink-on-dark: #f8fafc;
   --ink-on-dark-muted: #cbd5e1;
-  --bg: #f6f7fb;
+  --bg: #f1f4f9;
   --surface: #ffffff;
   --surface-soft: #eef1f7;
   --border: #e2e8f0;
@@ -355,10 +355,60 @@ summary:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
+/* Section headers: left-aligned, title left / lead text right on desktop.
+   .section-header-center keeps the classic centered layout for a few key blocks. */
 .section-header {
+  max-width: none;
+  margin: 0 0 40px;
+  text-align: left;
+}
+
+.section-header h2 {
+  max-width: 720px;
+}
+
+.section-header p {
+  max-width: 620px;
+}
+
+@media (min-width: 900px) {
+  .section-header:not(.section-header-center) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: end;
+  }
+
+  .section-header:not(.section-header-center) > .eyebrow {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .section-header:not(.section-header-center) > h2 {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
+  .section-header:not(.section-header-center) > p {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    padding-left: 20px;
+    border-left: 3px solid var(--brand);
+  }
+}
+
+.section-header-center {
   max-width: 760px;
-  margin: 0 auto 40px;
+  margin-left: auto;
+  margin-right: auto;
   text-align: center;
+}
+
+.section-header-center h2,
+.section-header-center p {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .section-header h2 {
@@ -737,6 +787,52 @@ summary:focus-visible {
   color: var(--ink-muted);
 }
 
+/* Hero platforms strip */
+.hero-platforms {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.hero-platforms-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.hero-platforms-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-platforms-list li {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-on-dark-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.hero-light .hero-platforms-label {
+  color: var(--ink-muted);
+}
+
+.hero-light .hero-platforms-list li {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 /* Grids & Cards */
 .grid-2,
 .grid-3 {
@@ -744,12 +840,23 @@ summary:focus-visible {
   gap: 22px;
 }
 
-.grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+/* Fixed column counts: auto-fit produced 4 columns on desktop and left orphan cards. */
+.grid-2,
+.grid-3 {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.grid-3 {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+@media (min-width: 640px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .card {
@@ -1882,19 +1989,43 @@ summary:focus-visible {
 }
 
 .situation-footer {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .situation-price {
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
   color: var(--ink);
+}
+
+.situation-price small {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.situation-btn {
+  white-space: nowrap;
+}
+
+.situation-card:hover .situation-btn.btn-secondary {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.situation-tone-warn {
+  border-top: 3px solid var(--warn);
 }
 
 .situation-cta {

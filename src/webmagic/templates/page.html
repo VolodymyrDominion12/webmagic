@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 
+{#
+  Section rhythm: light blocks alternate between the page background and a white surface
+  ("section-alt"). Dark/accent blocks (hero, url_checker, cta_form) break the sequence,
+  and the light block right after them always starts on the page background.
+#}
 {% block content %}
+  {% set dark_blocks = ["hero", "url_checker", "cta_form"] %}
   {% set has_hero = blocks | selectattr("block_type", "equalto", "hero") | list | length > 0 %}
   {% set is_home_hub = page.page_type == "home" and published_landings %}
-  {% set ns = namespace(services_rendered=false) %}
+  {% set ns = namespace(services_rendered=false, alt=false) %}
 
   {% if not has_hero %}
   <section class="hero hero-dark">
@@ -12,7 +18,9 @@
     </div>
   </section>
   {% if is_home_hub %}
+    {% set tone_class = "" %}
     {% include "partials/home_services.html" %}
+    {% set ns.alt = true %}
     {% set ns.services_rendered = true %}
   {% endif %}
   {% endif %}
@@ -20,15 +28,25 @@
   {% for block in blocks %}
     {% set content = block.content %}
     {% set anchor_id = block.anchor_id %}
+    {% if block.block_type in dark_blocks %}
+      {% set tone_class = "" %}
+      {% set ns.alt = false %}
+    {% else %}
+      {% set tone_class = "section-alt" if ns.alt else "" %}
+      {% set ns.alt = not ns.alt %}
+    {% endif %}
     {% include block.template_path %}
 
     {% if is_home_hub and not ns.services_rendered and block.block_type == "hero" %}
+      {% set tone_class = "" %}
       {% include "partials/home_services.html" %}
+      {% set ns.alt = true %}
       {% set ns.services_rendered = true %}
     {% endif %}
   {% endfor %}
 
   {% if is_home_hub and not ns.services_rendered %}
+    {% set tone_class = "section-alt" if ns.alt else "" %}
     {% include "partials/home_services.html" %}
   {% endif %}
 {% endblock %}

@@ -17,6 +17,10 @@ from webmagic.domain.blocks import validate_block_content
 from webmagic.domain.models import AdminUser, Page, PageBlock, Redirect, ReusableComponent
 from webmagic.services.seed_landings import get_additional_landings_seed_data
 
+# Blocks that still hold placeholder (mock) content: seeded hidden until real data arrives.
+# "stats" duplicates the hero stats; its platform list now lives in hero.platforms.
+MOCK_BLOCK_TYPES = frozenset({"cases", "testimonials", "stats"})
+
 
 async def seed_database(session: AsyncSession) -> None:
     now = datetime.now(UTC)
@@ -116,9 +120,19 @@ async def seed_database(session: AsyncSession) -> None:
                         "30 днів гарантії на виконані роботи",
                     ],
                     "theme": "dark",
+                    "platforms": [
+                        "WordPress",
+                        "OpenCart",
+                        "WooCommerce",
+                        "Tilda → Web",
+                        "Laravel",
+                        "Python / FastAPI",
+                        "Docker & VPS",
+                        "Cloudflare",
+                    ],
                     "price_hint": "від 2 000 грн · фіксована вартість до старту",
                     # TODO: replace mock proof_items & stats with verified metrics
-                    "proof_badge": "Приклад діагностики (мок)",
+                    "proof_badge": "Приклад діагностики",
                     "proof_title": "Результат точкової роботи за 1 день",
                     "proof_items": [
                         {
@@ -142,7 +156,7 @@ async def seed_database(session: AsyncSession) -> None:
                     ],
                     "stats": [
                         {"value": "15+ років", "label": "інженерного досвіду"},
-                        {"value": "180+", "label": "врятованих сайтів (мок)"},
+                        {"value": "0 грн", "label": "діагностика та оцінка"},
                         {"value": "до 24 год", "label": "діагностика і старт"},
                         {"value": "30 днів", "label": "гарантія на роботи"},
                     ],
@@ -416,7 +430,7 @@ async def seed_database(session: AsyncSession) -> None:
                     reusable_component_id=comp_id,
                     anchor_id=anchor,
                     sort_order=idx,
-                    is_visible=True,
+                    is_visible=b_type not in MOCK_BLOCK_TYPES,
                     content_json=content,
                 )
             )
@@ -480,7 +494,7 @@ async def seed_database(session: AsyncSession) -> None:
                     "theme": "dark",
                     "price_hint": "від 2 500 грн · фіксована ціна після огляду",
                     # TODO: replace mock proof_items & stats with verified metrics
-                    "proof_badge": "Приклад лікування (мок)",
+                    "proof_badge": "Приклад лікування",
                     "proof_title": "OpenCart магазин після редиректів на казино",
                     "proof_items": [
                         {
@@ -825,7 +839,7 @@ async def seed_database(session: AsyncSession) -> None:
                     reusable_component_id=comp_id,
                     anchor_id=anchor,
                     sort_order=idx,
-                    is_visible=True,
+                    is_visible=b_type not in MOCK_BLOCK_TYPES,
                     content_json=content,
                 )
             )
@@ -875,7 +889,7 @@ async def seed_database(session: AsyncSession) -> None:
                     reusable_component_id=comp_id,
                     anchor_id=anchor,
                     sort_order=idx,
-                    is_visible=True,
+                    is_visible=b_type not in MOCK_BLOCK_TYPES,
                     content_json=content,
                 )
             )

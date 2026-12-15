@@ -7,7 +7,7 @@
   "ai": {"icon": "sparkles", "tone": "brand", "tag": "Запуск за 1–2 тижні", "price": "від 9 500 грн"}
 } %}
 
-<section class="section" id="services">
+<section class="section {{ tone_class }}" id="services">
   <div class="container">
     <div class="section-header">
       <span class="eyebrow">Швидкий вибір рішення</span>
@@ -31,7 +31,9 @@
         <p class="situation-desc">{{ landing.seo_description }}</p>
         <div class="situation-footer">
           <span class="situation-price">{{ price_text }}</span>
-          <span class="situation-cta">Детальніше →</span>
+          <span class="btn btn-sm situation-btn {% if meta.tone == 'warn' %}btn-cta{% else %}btn-secondary{% endif %}">
+            {% if meta.tone == 'warn' %}Врятувати сайт{% else %}Детальніше{% endif %} →
+          </span>
         </div>
       </a>
       {% endfor %}
@@ -48,8 +50,8 @@
           Коротко опишіть симптоми або залиште посилання на сайт — безкоштовно підкажемо найкоротший шлях без зайвих робіт.
         </p>
         <div class="situation-footer">
-          <span class="situation-price">0 грн · діагностика</span>
-          <span class="situation-cta">Запитати інженера →</span>
+          <span class="situation-price">0 грн <small>· діагностика</small></span>
+          <span class="btn btn-sm btn-secondary situation-btn">Запитати →</span>
         </div>
       </a>
     </div>

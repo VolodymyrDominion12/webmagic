@@ -57,7 +57,7 @@ def get_additional_landings_seed_data() -> list[dict[str, Any]]:
                         "theme": "dark",
                         "price_hint": "від 3 500 грн · готове ТЗ + розбір 20 хв",
                         # TODO: replace mock proof_items & stats with verified metrics
-                        "proof_badge": "Приклад аудиту (мок)",
+                        "proof_badge": "Приклад аудиту",
                         "proof_title": "B2B-сайт послуг після впровадження правок",
                         "proof_items": [
                             {
@@ -392,7 +392,7 @@ def get_additional_landings_seed_data() -> list[dict[str, Any]]:
                         "theme": "dark",
                         "price_hint": "від 2 000 грн · фіксована оцінка за список правок",
                         # TODO: replace mock proof_items & stats with verified metrics
-                        "proof_badge": "Приклад доробки (мок)",
+                        "proof_badge": "Приклад доробки",
                         "proof_title": "Сервісний сайт + інтеграція KeyCRM",
                         "proof_items": [
                             {
@@ -716,7 +716,7 @@ def get_additional_landings_seed_data() -> list[dict[str, Any]]:
                         "theme": "dark",
                         "price_hint": "від 2 000 грн · переїзд на хостинг за 24 год",
                         # TODO: replace mock proof_items & stats with verified metrics
-                        "proof_badge": "Приклад міграції (мок)",
+                        "proof_badge": "Приклад міграції",
                         "proof_title": "Переїзд з Tilda + старого хостингу на VPS",
                         "proof_items": [
                             {
@@ -1043,7 +1043,7 @@ def get_additional_landings_seed_data() -> list[dict[str, Any]]:
                         "theme": "dark",
                         "price_hint": "від 9 500 грн · лендінг або хаб послуг під ключ",
                         # TODO: replace mock proof_items & stats with verified metrics
-                        "proof_badge": "Стандарт якості (мок)",
+                        "proof_badge": "Стандарт якості",
                         "proof_title": "Показники готового сайту при запуску",
                         "proof_items": [
                             {

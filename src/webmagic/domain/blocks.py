@@ -35,6 +35,7 @@ class HeroBlock(StrictBlockModel):
     proof_title: str | None = Field(default=None, max_length=140)
     proof_items: list[HeroProofItem] = Field(default_factory=list, max_length=4)
     stats: list[HeroStatItem] = Field(default_factory=list, max_length=4)
+    platforms: list[str] = Field(default_factory=list, max_length=10)
 
 
 class PainPointItem(StrictBlockModel):
