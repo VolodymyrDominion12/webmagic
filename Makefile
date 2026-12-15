@@ -42,6 +42,7 @@ DEPLOY_HOST ?= deploy@webmagic.tech
 DEPLOY_DIR ?= /opt/webmagic
 DEPLOY_SSH ?= ssh
 
+# The SSR page cache is cleared after restarting so template/content changes are visible immediately.
 deploy-edge:
 	rsync -avz --delete -e '$(DEPLOY_SSH)' \
 	  --exclude '.git' --exclude '.venv' \
@@ -52,6 +53,7 @@ deploy-edge:
 	  --exclude 'src/webmagic/static/uploads/*' \
 	  ./ $(DEPLOY_HOST):$(DEPLOY_DIR)/
 	$(DEPLOY_SSH) $(DEPLOY_HOST) 'cd $(DEPLOY_DIR) && docker compose -f docker-compose.edge.yml up -d --build'
+	$(DEPLOY_SSH) $(DEPLOY_HOST) 'cd $(DEPLOY_DIR) && docker compose -f docker-compose.edge.yml exec -T redis sh -c "redis-cli --scan --pattern \"ssr:*\" | xargs -r redis-cli del"'
 
 backup:
 	./docker/backup_postgres.sh

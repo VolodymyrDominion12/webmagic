@@ -131,6 +131,7 @@ make deploy-edge DEPLOY_SSH='ssh -p 2222'
 
 1. `rsync -avz --delete` копіює проєкт у `$(DEPLOY_HOST):$(DEPLOY_DIR)/`, виключаючи `.git`, `.venv`, `.env`, `.env.local`, `.env.production`, кеші (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`), `.idea`, `.vscode`, `.DS_Store` і `src/webmagic/static/uploads/*`. Виключені шляхи не видаляються на сервері, тож серверний `.env` і завантаження лишаються на місці. Натомість будь-який файл на сервері, якого немає в репозиторії й немає в списку виключень, буде **видалено** (`--delete`) — перед першим деплоєм перевірте `ls -la /opt/webmagic`.
 2. По SSH виконується `cd $(DEPLOY_DIR) && docker compose -f docker-compose.edge.yml up -d --build`: перебудова образу й запуск `webmagic_app`, PostgreSQL та Redis.
+3. Після старту очищається SSR-кеш сторінок і sitemap у Redis (`ssr:*`), щоб нові шаблони й міграції були видні одразу, а не через TTL кешу (1 год).
 
 **Передумови на сервері (один раз):**
 
@@ -145,11 +146,13 @@ make deploy-edge DEPLOY_SSH='ssh -p 2222'
 
 - SSH-ключ користувача `deploy` на сервері додано до `~/.ssh/authorized_keys`. Перевірка: `ssh deploy@webmagic.tech 'docker ps'`; перше підключення додає хост у `~/.ssh/known_hosts` (переконайтеся, що відбиток збігається з сервером). Для неінтерактивного запуску заздалегідь додайте хост через `ssh-keyscan webmagic.tech >> ~/.ssh/known_hosts` або передайте `DEPLOY_SSH='ssh -o StrictHostKeyChecking=accept-new'`.
 - Якщо SSH не проходить, почніть із `ssh -v deploy@webmagic.tech` і перевірки `DEPLOY_HOST`: доки SSH не працює, `rsync` також не виконається.
+- На VPS працює fail2ban для `sshd`: 5 невдалих спроб за 10 хв → бан IP на 1 год. Не перебирайте SSH-користувачів чи ключі; якщо IP заблоковано, розбаньте з консолі провайдера: `sudo fail2ban-client set sshd unbanip <IP>`.
 
 **Перевірка після деплою:**
 
 ```bash
 curl -fsS https://webmagic.tech/health
+curl -sS -D - -o /dev/null https://webmagic.tech/ | grep -i x-cache   # одразу після деплою: MISS
 ssh deploy@webmagic.tech 'cd /opt/webmagic && docker compose -f docker-compose.edge.yml ps'
 ssh deploy@webmagic.tech 'cd /opt/webmagic && docker compose -f docker-compose.edge.yml logs --tail=100 app'
 ```
