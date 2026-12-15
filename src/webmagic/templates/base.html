@@ -27,9 +27,21 @@
   <meta name="twitter:description" content="{{ seo.description }}">
   <meta name="twitter:image" content="{{ seo.og_image_url }}">
 
-  <link rel="stylesheet" href="/static/css/main.css?v=20261215c">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="/static/css/main.css?v=20261215d">
   <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
-  <script src="/static/js/webmagic.js" defer></script>
+  <script src="/static/js/webmagic.js?v=20261215d" defer></script>
+  {% if analytics.provider == "ga4" %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics.id | urlencode }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", {{ analytics.id | tojson }});
+  </script>
+  {% elif analytics.provider == "plausible" %}
+  <script defer data-domain="{{ analytics.id }}" src="https://plausible.io/js/script.js"></script>
+  {% endif %}
   <script type="application/ld+json">{{ seo.json_ld_raw | safe }}</script>
 </head>
 <body>

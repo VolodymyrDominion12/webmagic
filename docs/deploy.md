@@ -73,3 +73,30 @@ chmod +x /opt/webmagic/docker/backup_postgres.sh
 2. **Google Rich Results Test:** перевірте `https://webmagic.tech/likuvannya-sajtiv-vid-virusiv` — мають розпізнатися `FAQPage`, `BreadcrumbList`, `Service`.
 3. **PageSpeed Insights:** перевірте мобільну й десктопну версії (цільовий показник ≥ 95/100).
 4. **Перевірка воронки:** виконайте тестову експрес-перевірку URL на сторінці та надішліть тестову заявку — переконайтеся, що сповіщення прийшло в Telegram, а лід з'явився в `https://webmagic.tech/admin/leads`.
+
+## 6. Аналітика та атрибуція заявок
+
+**Без зовнішніх сервісів.** Кожна заявка зберігає `entry_cta` (в `leads.utm_json`) — останню кнопку,
+яку відвідувач натиснув перед формою, у форматі `<блок> · <текст кнопки>`, наприклад
+`help-now · Терміново отримати допомогу`. Видно в адмінці (`/admin/leads`, колонка «Джерело») і в
+Telegram-сповіщенні (рядок «Кнопка»). Якщо кнопку не натискали — `direct`.
+
+**Зовнішня аналітика (необов'язково)** вмикається у `.env`:
+
+```bash
+ANALYTICS_PROVIDER=ga4        # або plausible
+ANALYTICS_ID=G-XXXXXXXXXX     # для plausible — домен сайту, напр. webmagic.tech
+```
+
+Без цих змінних жоден сторонній скрипт не завантажується. `webmagic.js` надсилає події
+в `window.dataLayer` / `gtag` (GA4, GTM) і в `window.plausible`:
+
+| Подія | Коли | Параметри |
+|---|---|---|
+| `cta_click` | клік по кнопці або картці послуги | `cta_area` (id блоку або header / footer / mobile-sticky), `cta_text`, `cta_href` |
+| `telegram_click` | клік по посиланню на Telegram | ті самі |
+| `audit_check_submit` | запуск експрес-перевірки сайту | `cta_area` |
+| `lead_form_submit` | відправка форми заявки | `entry_cta` |
+| `generate_lead` | заявку успішно прийнято | `entry_cta` |
+
+У GA4 позначте `generate_lead` як ключову подію (конверсію). Для Plausible додайте його як ціль (Goal).

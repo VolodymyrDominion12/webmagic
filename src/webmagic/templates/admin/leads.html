@@ -34,7 +34,11 @@
           {{ lead.contact }} ({{ lead.contact_channel }})<br>
           {% if lead.site_url %}<small>{{ lead.site_url }}</small>{% endif %}
         </td>
-        <td><code>/{{ lead.source_slug or '' }}</code></td>
+        <td>
+          <code>/{{ lead.source_slug or '' }}</code>
+          {% if lead.utm_json and lead.utm_json.get("entry_cta") %}<br><small>Кнопка: {{ lead.utm_json["entry_cta"] }}</small>{% endif %}
+          {% if lead.selected_package %}<br><small>Пакет: {{ lead.selected_package }}</small>{% endif %}
+        </td>
         <td>{{ lead.problem_description or '—' }}</td>
         <td>
           <form action="/admin/leads/{{ lead.id }}/status" method="post" style="display:flex; gap:6px;">

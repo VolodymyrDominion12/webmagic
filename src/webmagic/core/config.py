@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -22,6 +24,11 @@ class Settings(BaseSettings):
 
     contact_telegram_url: str = "https://t.me/webmagic_tech"
     contact_email: str = "hello@webmagic.tech"
+
+    # Optional web analytics. Empty provider = no third-party script is loaded at all.
+    # ga4: analytics_id is the Measurement ID (G-XXXXXXX); plausible: the site domain.
+    analytics_provider: Literal["", "ga4", "plausible"] = ""
+    analytics_id: str = Field(default="", pattern=r"^[A-Za-z0-9.\-]*$", max_length=80)
 
     admin_email: str = "admin@webmagic.tech"
     admin_password: SecretStr = Field(default_factory=lambda: SecretStr("change-me-before-prod"))

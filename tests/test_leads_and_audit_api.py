@@ -156,6 +156,7 @@ async def test_quick_audit_persistence_and_lead_pipeline_with_honeypot_and_ratel
                     "contact": "+380991112233",
                     "source_slug": "likuvannya-sajtiv-vid-virusiv",
                     "utm_source": "telegram",
+                    "entry_cta": "help-now · Терміново отримати допомогу",
                 },
             )
             assert r_htmx.status_code == 200
@@ -167,6 +168,8 @@ async def test_quick_audit_persistence_and_lead_pipeline_with_honeypot_and_ratel
                     await check_db.execute(select(Lead).where(Lead.contact == "+380991112233"))
                 ).scalar_one()
                 created_lead_ids.append(andrii.id)
+                assert andrii.utm_json["entry_cta"] == "help-now · Терміново отримати допомогу"
+                assert andrii.utm_json["utm_source"] == "telegram"
 
             # SPEC-004 AC-4: Honeypot filled -> silent 200 OK, no DB insert, no Telegram call
             r_spam = await client.post(

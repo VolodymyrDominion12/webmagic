@@ -2952,9 +2952,34 @@ summary:focus-visible {
   color: var(--ink-on-dark-muted);
 }
 
+/* Scroll reveal (class added by webmagic.js only when motion is allowed) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s ease var(--reveal-delay, 0ms),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .pulse-dot {
+    animation: none;
   }
   *,
   *::before,

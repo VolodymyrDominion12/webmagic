@@ -30,8 +30,11 @@ def format_lead_telegram_message(lead: Lead, audit_run: AuditRun | None = None) 
         )
     if lead.problem_description:
         lines.append(f"<b>Опис:</b> {esc(lead.problem_description)}")
+    entry_cta = (lead.utm_json or {}).get("entry_cta")
+    if entry_cta:
+        lines.append(f"<b>Кнопка:</b> {esc(entry_cta)}")
     if lead.utm_json:
-        utm_parts = [f"{k}={v}" for k, v in lead.utm_json.items() if v]
+        utm_parts = [f"{k}={v}" for k, v in lead.utm_json.items() if v and k != "entry_cta"]
         if utm_parts:
             lines.append(f"<b>UTM:</b> <code>{esc(', '.join(utm_parts))}</code>")
     return "\n".join(lines)

@@ -13,6 +13,9 @@ from webmagic.domain.schemas import LeadCreateRequest, LeadCreateResponse
 from webmagic.services.leads import capture_lead
 from webmagic.web.templating import templates
 
+ATTRIBUTION_KEYS = ("utm_source", "utm_medium", "utm_campaign", "utm_term", "referrer", "entry_cta")
+ATTRIBUTION_VALUE_MAX_LEN = 300
+
 router = APIRouter(prefix="/api/v1/leads", tags=["leads-api"])
 
 
@@ -42,11 +45,13 @@ async def _parse_lead_payload(request: Request) -> LeadCreateRequest:
         text = str(raw).strip()
         return text if text else None
 
+    # Attribution: UTM tags, referrer and the last CTA clicked before the form ("entry_cta",
+    # set client-side by webmagic.js). Stored in utm_json; values are capped for safety.
     utm: dict[str, str] = {}
-    for utm_key in ("utm_source", "utm_medium", "utm_campaign", "utm_term", "referrer"):
+    for utm_key in ATTRIBUTION_KEYS:
         val = _str_or_none(utm_key)
         if val:
-            utm[utm_key] = val
+            utm[utm_key] = val[:ATTRIBUTION_VALUE_MAX_LEN]
 
     audit_raw = _str_or_none("audit_run_id")
     audit_uuid: uuid.UUID | None = None
