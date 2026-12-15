@@ -13,6 +13,13 @@
   }
 
   document.addEventListener("click", function (ev) {
+    var mobileNav = document.getElementById("mobile-nav");
+    if (mobileNav && mobileNav.open) {
+      if (ev.target.closest(".mobile-nav-panel a") || !ev.target.closest("#mobile-nav")) {
+        mobileNav.open = false;
+      }
+    }
+
     var trigger = ev.target.closest("[data-prefill-site], [data-select-package]");
     if (!trigger) return;
     var form = document.querySelector("form[data-lead-form]");
@@ -32,6 +39,13 @@
     if (pkgVal) {
       var pkgInput = form.querySelector('input[name="selected_package"]');
       if (pkgInput) pkgInput.value = pkgVal;
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      var mobileNav = document.getElementById("mobile-nav");
+      if (mobileNav && mobileNav.open) mobileNav.open = false;
     }
   });
 

@@ -179,3 +179,39 @@ def test_page_slug_validation_spec_001_ac2(bad_slug: str) -> None:
             seo_title="Test Title",
             seo_description="Test Description",
         )
+
+
+def test_hero_extended_fields_and_light_theme() -> None:
+    extended = validate_block_content(
+        "hero",
+        {
+            **VALID_SAMPLES["hero"],
+            "theme": "light",
+            "price_hint": "від 2 500 грн",
+            "proof_badge": "Приклад",
+            "proof_title": "Результат за 12 год",
+            "proof_items": [
+                {"label": "LCP", "before": "4.5 с", "after": "1.1 с", "status": "ok"}
+            ],
+            "stats": [{"value": "15+ років", "label": "досвіду"}],
+        },
+    )
+    rendered = templates.env.get_template("blocks/hero.html").render(
+        content=extended, anchor_id="top"
+    )
+    assert "hero-light" in rendered
+    assert "від 2 500 грн" in rendered
+    assert "Результат за 12 год" in rendered
+    assert "1.1 с" in rendered
+    assert "15+ років" in rendered
+
+    with pytest.raises(ValidationError):
+        validate_block_content(
+            "hero",
+            {
+                **VALID_SAMPLES["hero"],
+                "proof_items": [
+                    {"label": "LCP", "before": "4 с", "after": "1 с", "extra": "nope"}
+                ],
+            },
+        )

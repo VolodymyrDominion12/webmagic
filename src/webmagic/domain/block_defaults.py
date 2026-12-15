@@ -5,7 +5,7 @@ from webmagic.core.config import settings
 
 BLOCK_DEFAULT_CONTENT: dict[str, dict[str, Any]] = {
     "hero": {
-        "badge": "WebMagic · Швидке рішення без стресу",
+        "badge": "WebMagic · 15+ років інженерії + ШІ",
         "headline": "Заголовок послуги під біль клієнта",
         "subheadline": (
             "Поясніть за 2 речення, як досвід 15+ років і ШІ вирішують цю задачу безболісно."
@@ -18,6 +18,32 @@ BLOCK_DEFAULT_CONTENT: dict[str, dict[str, Any]] = {
             "Повний бекап до старту",
             "Фіксована ціна до початку робіт",
             "Прямий зв'язок з інженером",
+        ],
+        "theme": "dark",
+        "price_hint": "від 2 500 грн · фіксована ціна до старту",
+        # TODO: replace mock proof_items & stats with real verified metrics per landing
+        "proof_badge": "Приклад діагностики",
+        "proof_title": "Результат після точкового втручання",
+        "proof_items": [
+            {"label": "Швидкість (LCP)", "before": "4.8 с", "after": "1.2 с", "status": "ok"},
+            {
+                "label": "Безпека / SSL",
+                "before": "Вразливість",
+                "after": "Захищено",
+                "status": "ok",
+            },
+            {
+                "label": "Google PageSpeed",
+                "before": "38 / 100",
+                "after": "96 / 100",
+                "status": "ok",
+            },
+        ],
+        "stats": [
+            {"value": "15+ років", "label": "інженерного досвіду"},
+            {"value": "180+", "label": "врятованих сайтів (мок)"},
+            {"value": "до 24 год", "label": "старт і діагностика"},
+            {"value": "30 днів", "label": "гарантія на роботи"},
         ],
     },
     "pain_points": {

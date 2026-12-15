@@ -11,6 +11,9 @@
   <link rel="alternate" hreflang="{{ link.hreflang }}" href="{{ link.href }}">
   {% endfor %}
 
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo/favicon.svg">
+  <link rel="preload" href="/static/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
+
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ site_name }}">
   <meta property="og:locale" content="{{ seo.og_locale }}">
@@ -32,18 +35,54 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-logo" href="/">
-        <span class="brand-mark" aria-hidden="true">W</span>
-        <span>{{ site_name }}</span>
+      <a class="brand-logo" href="/" aria-label="{{ site_name }} — на головну">
+        <img
+          class="brand-logo-img"
+          src="/static/images/logo/webmagic-logo-dark.svg"
+          alt="{{ site_name }}"
+          width="150"
+          height="36"
+        >
       </a>
+
       <nav class="site-nav" aria-label="Головна навігація">
         <a href="/likuvannya-sajtiv-vid-virusiv">Лікування вірусів</a>
         <a href="/audit-sajtu">Аудит</a>
         <a href="/dorobka-sajtu">Доробка</a>
         <a href="/perenesennya-sajtu">Перенесення</a>
         <a href="/stvorennya-sajtiv">Створення</a>
-        <a class="btn btn-primary btn-sm" href="#cta-form">Консультація</a>
       </nav>
+
+      <div class="header-actions">
+        <a
+          class="header-tg-link"
+          href="{{ contact_telegram_url }}"
+          rel="noopener noreferrer"
+          target="_blank"
+        >Telegram ↗</a>
+        <a class="btn btn-cta btn-sm" href="#cta-form">Діагностика</a>
+
+        <details class="mobile-nav" id="mobile-nav">
+          <summary class="mobile-nav-toggle" aria-label="Відкрити меню">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </summary>
+          <nav class="mobile-nav-panel" aria-label="Мобільна навігація">
+            <a href="/likuvannya-sajtiv-vid-virusiv">Лікування вірусів</a>
+            <a href="/audit-sajtu">Технічний та SEO-аудит</a>
+            <a href="/dorobka-sajtu">Доробка і багфікс</a>
+            <a href="/perenesennya-sajtu">Перенесення сайту</a>
+            <a href="/stvorennya-sajtiv">Створення сайтів</a>
+            <div class="mobile-nav-cta">
+              <a class="btn btn-cta" href="#cta-form">Безкоштовна діагностика</a>
+              <a class="btn btn-ghost-dark" href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Написати в Telegram ↗</a>
+            </div>
+          </nav>
+        </details>
+      </div>
     </div>
   </header>
 
@@ -52,16 +91,54 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>{{ site_name }}</strong> — 15+ років веб-інженерії, підсиленої ШІ. Спокійні рішення без болючих перебудов.
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand-logo" href="/" aria-label="{{ site_name }}">
+            <img
+              class="brand-logo-img"
+              src="/static/images/logo/webmagic-logo-dark.svg"
+              alt="{{ site_name }}"
+              width="150"
+              height="36"
+            >
+          </a>
+          <p class="footer-tagline">
+            15+ років веб-інженерії, підсиленої ШІ. Точкове лікування, аудит, доробка та розробка бізнес-сайтів з гарантією результату.
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Напрямки</p>
+          <ul class="footer-links">
+            <li><a href="/likuvannya-sajtiv-vid-virusiv">Лікування сайтів від вірусів</a></li>
+            <li><a href="/audit-sajtu">Технічний та SEO-аудит</a></li>
+            <li><a href="/dorobka-sajtu">Доробка та багфікс</a></li>
+            <li><a href="/perenesennya-sajtu">Безболісне перенесення</a></li>
+            <li><a href="/stvorennya-sajtiv">Створення швидких сайтів</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Прямий контакт</p>
+          <ul class="footer-links">
+            <li><a href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram (відповідь 1–2 год) ↗</a></li>
+            <li><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
+            <li><a href="#cta-form">Залишити заявку на діагностику</a></li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <a href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a>
-        ·
-        <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+
+      <div class="footer-bottom">
+        <span>© {{ site_name }} · Працюємо без посередників</span>
+        <span>Бекап до кожної зміни · Фіксована ціна до старту</span>
       </div>
     </div>
   </footer>
+
+  <div class="mobile-sticky-cta" aria-label="Швидкий зв'язок">
+    <a class="btn btn-ghost-dark btn-sm" href="{{ contact_telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a>
+    <a class="btn btn-cta btn-sm" href="#cta-form">Діагностика</a>
+  </div>
 </body>
 </html>

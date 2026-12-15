@@ -109,6 +109,37 @@ async def seed_database(session: AsyncSession) -> None:
                         "Резервна копія перед кожною зміною",
                         "Прозорі пакети без нав'язаних робіт",
                     ],
+                    "theme": "dark",
+                    "price_hint": "від 2 500 грн · фіксована ціна до старту",
+                    # TODO: replace mock proof_items & stats with verified metrics
+                    "proof_badge": "Приклад діагностики (мок)",
+                    "proof_title": "Результат точкової роботи за 1 день",
+                    "proof_items": [
+                        {
+                            "label": "Швидкість (LCP)",
+                            "before": "4.8 с",
+                            "after": "1.2 с",
+                            "status": "ok",
+                        },
+                        {
+                            "label": "Безпека / SSL",
+                            "before": "Вразливість",
+                            "after": "Захищено",
+                            "status": "ok",
+                        },
+                        {
+                            "label": "Google PageSpeed",
+                            "before": "38 / 100",
+                            "after": "96 / 100",
+                            "status": "ok",
+                        },
+                    ],
+                    "stats": [
+                        {"value": "15+ років", "label": "інженерного досвіду"},
+                        {"value": "180+", "label": "врятованих сайтів (мок)"},
+                        {"value": "до 24 год", "label": "діагностика і старт"},
+                        {"value": "30 днів", "label": "гарантія на роботи"},
+                    ],
                 },
                 None,
             ),

@@ -3,7 +3,7 @@
 {% block content %}
   {% set has_hero = blocks | selectattr("block_type", "equalto", "hero") | list | length > 0 %}
   {% if not has_hero %}
-  <section class="hero">
+  <section class="hero hero-dark">
     <div class="container hero-inner">
       <h1>{{ page.h1 }}</h1>
     </div>
@@ -28,7 +28,7 @@
         <article class="card">
           <h3><a href="/{{ landing.slug }}">{{ landing.h1 }}</a></h3>
           <p>{{ landing.seo_description }}</p>
-          <p style="margin-top: 14px;">
+          <p class="mt-sm">
             <a class="btn btn-secondary btn-sm" href="/{{ landing.slug }}">Детальніше →</a>
           </p>
         </article>

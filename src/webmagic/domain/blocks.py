@@ -1,11 +1,23 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class StrictBlockModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class HeroProofItem(StrictBlockModel):
+    label: str = Field(min_length=1, max_length=60)
+    before: str = Field(min_length=1, max_length=60)
+    after: str = Field(min_length=1, max_length=60)
+    status: Literal["ok", "warn"] = "ok"
+
+
+class HeroStatItem(StrictBlockModel):
+    value: str = Field(min_length=1, max_length=32)
+    label: str = Field(min_length=2, max_length=80)
 
 
 class HeroBlock(StrictBlockModel):
@@ -17,6 +29,12 @@ class HeroBlock(StrictBlockModel):
     secondary_cta_text: str | None = Field(default=None, max_length=80)
     secondary_cta_href: str | None = Field(default=None, max_length=300)
     trust_bullets: list[str] = Field(default_factory=list, max_length=6)
+    theme: Literal["dark", "light"] = "dark"
+    price_hint: str | None = Field(default=None, max_length=120)
+    proof_badge: str | None = Field(default=None, max_length=80)
+    proof_title: str | None = Field(default=None, max_length=140)
+    proof_items: list[HeroProofItem] = Field(default_factory=list, max_length=4)
+    stats: list[HeroStatItem] = Field(default_factory=list, max_length=4)
 
 
 class PainPointItem(StrictBlockModel):

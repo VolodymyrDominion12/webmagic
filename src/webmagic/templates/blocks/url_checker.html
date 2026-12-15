@@ -2,7 +2,7 @@
   <div class="container">
     <div class="checker-box">
       <h2>{{ content.title }}</h2>
-      {% if content.subtitle %}<p style="color: var(--ink-muted);">{{ content.subtitle }}</p>{% endif %}
+      {% if content.subtitle %}<p class="text-muted">{{ content.subtitle }}</p>{% endif %}
       <form
         class="checker-form"
         action="/api/v1/audit/quick"
@@ -24,7 +24,7 @@
         >
         <button class="btn btn-primary" type="submit">{{ content.button_text }}</button>
       </form>
-      <div id="audit-loading" class="htmx-indicator muted-note" style="display: none;">
+      <div id="audit-loading" class="htmx-indicator muted-note htmx-loading">
         Перевіряємо SSL, швидкість та SEO-теги…
       </div>
       <div id="audit-result-slot"></div>

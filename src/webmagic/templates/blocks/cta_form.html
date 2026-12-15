@@ -1,8 +1,8 @@
 <section class="section" id="{{ anchor_id or 'cta-form' }}">
   <div class="container">
     <div class="cta-box">
-      <h2 style="margin-top: 0;">{{ content.title }}</h2>
-      {% if content.subtitle %}<p style="color: var(--ink-muted);">{{ content.subtitle }}</p>{% endif %}
+      <h2 class="cta-title">{{ content.title }}</h2>
+      {% if content.subtitle %}<p class="text-muted">{{ content.subtitle }}</p>{% endif %}
       <div id="lead-form-wrap">
       <form
         class="form-grid"
@@ -40,8 +40,8 @@
           <label class="form-label" for="lead-problem">Коротко опишіть задачу або проблему</label>
           <textarea id="lead-problem" class="input" name="problem_description" rows="3" placeholder="Наприклад: сайт почав перенаправляти на чужі сторінки / потрібно перенести з Tilda..."></textarea>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-          <button class="btn btn-primary" type="submit">{{ content.submit_text }}</button>
+        <div class="cta-actions">
+          <button class="btn btn-cta" type="submit">{{ content.submit_text }}</button>
           {% if content.telegram_url %}
           <a class="btn btn-secondary" href="{{ content.telegram_url }}" rel="noopener noreferrer" target="_blank">Або написати в Telegram</a>
           {% endif %}

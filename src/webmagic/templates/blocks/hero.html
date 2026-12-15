@@ -1,20 +1,89 @@
-<section class="hero"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
-  <div class="container hero-inner">
-    <span class="badge">{{ content.badge }}</span>
-    <h1>{{ content.headline }}</h1>
-    <p class="hero-sub">{{ content.subheadline }}</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="{{ content.primary_cta_href }}">{{ content.primary_cta_text }}</a>
-      {% if content.secondary_cta_text and content.secondary_cta_href %}
-      <a class="btn btn-secondary" href="{{ content.secondary_cta_href }}"{% if content.secondary_cta_href.startswith('http') %} rel="noopener noreferrer" target="_blank"{% endif %}>{{ content.secondary_cta_text }}</a>
-      {% endif %}
+{% set hero_theme = content.theme if content.theme else 'dark' %}
+{% set proof_items = content.proof_items if content.proof_items else [
+  {"label": "Швидкість (LCP)", "before": "4.8 с", "after": "1.2 с", "status": "ok"},
+  {"label": "Безпека та SSL", "before": "Вразливість", "after": "Захищено", "status": "ok"},
+  {"label": "Google PageSpeed", "before": "38 / 100", "after": "96 / 100", "status": "ok"}
+] %}
+{# TODO: replace fallback mock proof_items and stats with verified per-page metrics in DB/seed #}
+{% set hero_stats = content.stats if content.stats else [
+  {"value": "15+ років", "label": "інженерного досвіду"},
+  {"value": "180+", "label": "врятованих сайтів (мок)"},
+  {"value": "до 24 год", "label": "діагностика і старт"},
+  {"value": "30 днів", "label": "гарантія на роботи"}
+] %}
+
+<section class="hero hero-{{ hero_theme }}"{% if anchor_id %} id="{{ anchor_id }}"{% endif %}>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-inner">
+        <span class="badge">
+          <span class="hero-spark" aria-hidden="true"></span>
+          {{ content.badge }}
+        </span>
+        <h1>{{ content.headline }}</h1>
+        <p class="hero-sub">{{ content.subheadline }}</p>
+
+        {% if content.price_hint %}
+        <div class="hero-price-hint">{{ content.price_hint }}</div>
+        {% endif %}
+
+        <div class="hero-actions">
+          <a class="btn btn-cta btn-lg" href="{{ content.primary_cta_href }}">{{ content.primary_cta_text }}</a>
+          {% if content.secondary_cta_text and content.secondary_cta_href %}
+          <a
+            class="btn {% if hero_theme == 'dark' %}btn-ghost-dark{% else %}btn-secondary{% endif %} btn-lg"
+            href="{{ content.secondary_cta_href }}"
+            {% if content.secondary_cta_href.startswith('http') %} rel="noopener noreferrer" target="_blank"{% endif %}
+          >{{ content.secondary_cta_text }}</a>
+          {% endif %}
+        </div>
+
+        {% if content.trust_bullets %}
+        <ul class="trust-list">
+          {% for bullet in content.trust_bullets %}
+          <li>{{ bullet }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <aside class="hero-proof-card" aria-label="Приклад результату діагностики">
+        <div class="hero-proof-top">
+          <div class="hero-proof-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="hero-proof-badge">{{ content.proof_badge or "Приклад діагностики (мок)" }}</span>
+        </div>
+
+        <p class="hero-proof-title">{{ content.proof_title or "Результат після точкового втручання" }}</p>
+
+        <div class="hero-proof-list">
+          {% for item in proof_items %}
+          <div class="proof-row">
+            <span class="proof-label">{{ item.label }}</span>
+            <span class="proof-values">
+              <span class="proof-before">{{ item.before }}</span>
+              <span aria-hidden="true">→</span>
+              <span class="proof-after{% if item.status == 'warn' %} proof-after-warn{% endif %}">{{ item.after }}</span>
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="hero-proof-footer">
+          <span class="hero-proof-note">Демо-зріз · бекап перед стартом</span>
+          <a class="hero-proof-link" href="#cta-form">Перевірити мій сайт →</a>
+        </div>
+      </aside>
     </div>
-    {% if content.trust_bullets %}
-    <ul class="trust-list">
-      {% for bullet in content.trust_bullets %}
-      <li>{{ bullet }}</li>
+
+    <div class="hero-trust-strip" aria-label="Ключові показники">
+      {% for stat in hero_stats %}
+      <div class="hero-stat-item">
+        <span class="hero-stat-value">{{ stat.value }}</span>
+        <span class="hero-stat-label">{{ stat.label }}</span>
+      </div>
       {% endfor %}
-    </ul>
-    {% endif %}
+    </div>
   </div>
 </section>
