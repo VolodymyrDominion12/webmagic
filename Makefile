@@ -1,4 +1,4 @@
-.PHONY: up up-d down logs lint format typecheck test migrate seed prod-up prod-logs backup
+.PHONY: up up-d down logs lint format typecheck test migrate seed prod-up prod-logs deploy-edge backup
 
 up:
 	docker compose up --build
@@ -36,13 +36,22 @@ prod-up:
 prod-logs:
 	docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f app caddy
 
+# Edge VPS with the shared Caddy reverse proxy (`edge` Docker network).
+# Override for another host/user/dir, e.g. `make deploy-edge DEPLOY_HOST=root@webmagic.tech`.
+DEPLOY_HOST ?= deploy@webmagic.tech
+DEPLOY_DIR ?= /opt/webmagic
+DEPLOY_SSH ?= ssh
+
 deploy-edge:
-	rsync -avz --delete \
-	  --exclude '.git' --exclude '.venv' --exclude '.env' --exclude '__pycache__' \
+	rsync -avz --delete -e '$(DEPLOY_SSH)' \
+	  --exclude '.git' --exclude '.venv' \
+	  --exclude '.env' --exclude '.env.local' --exclude '.env.production' \
+	  --exclude '__pycache__' \
 	  --exclude '.pytest_cache' --exclude '.mypy_cache' --exclude '.ruff_cache' \
+	  --exclude '.idea' --exclude '.vscode' --exclude '.DS_Store' \
 	  --exclude 'src/webmagic/static/uploads/*' \
-	  ./ webmagic:/opt/webmagic/
-	ssh webmagic 'cd /opt/webmagic && docker compose -f docker-compose.edge.yml up -d --build'
+	  ./ $(DEPLOY_HOST):$(DEPLOY_DIR)/
+	$(DEPLOY_SSH) $(DEPLOY_HOST) 'cd $(DEPLOY_DIR) && docker compose -f docker-compose.edge.yml up -d --build'
 
 backup:
 	./docker/backup_postgres.sh
