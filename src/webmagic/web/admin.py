@@ -2,6 +2,7 @@ import json
 import uuid
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any
+from urllib.parse import urlencode
 
 from fastapi import (
     APIRouter,
@@ -30,6 +31,7 @@ from webmagic.domain.blocks import BLOCK_REGISTRY
 from webmagic.domain.schemas import PageCreateSchema
 from webmagic.services import admin as admin_service
 from webmagic.services.ai_draft import AiDraftError, AiDraftRequest, generate_landing_draft
+from webmagic.services.lead_export import build_leads_csv, leads_csv_filename
 from webmagic.services.media import MediaValidationError, save_optimized_webp
 from webmagic.web.public import _render_published_page
 from webmagic.web.templating import UPLOADS_DIR, templates
@@ -62,6 +64,21 @@ async def _assert_csrf(request: Request, session: AdminSessionData, form_token: 
     provided = form_token or request.headers.get("x-csrf-token")
     if not verify_csrf_token(session.csrf_token, provided):
         raise HTTPException(status_code=403, detail="Invalid CSRF token")
+
+
+def _safe_redirect_target(raw: str | None, default: str) -> str:
+    """Allow only local absolute paths, preventing open redirects."""
+    if not raw:
+        return default
+    candidate = raw.strip()
+    if (
+        candidate.startswith("/")
+        and not candidate.startswith("//")
+        and "\\" not in candidate
+        and not any(ord(ch) < 32 for ch in candidate)
+    ):
+        return candidate
+    return default
 
 
 def _client_ip(request: Request) -> str:
@@ -874,23 +891,116 @@ async def redirects_delete(
 # --- Leads ---
 
 
+def _lead_query_params(status_filter: str | None, search: str | None) -> dict[str, str]:
+    params: dict[str, str] = {}
+    if status_filter:
+        params["status"] = status_filter
+    if search:
+        params["q"] = search
+    return params
+
+
 @router.get("/leads", response_class=HTMLResponse)
 async def leads_list(
     request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
     session: Annotated[AdminSessionData, Depends(require_admin)],
     status_filter: Annotated[str | None, Query(alias="status")] = None,
+    search: Annotated[str | None, Query(alias="q", max_length=120)] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
 ) -> HTMLResponse:
-    leads = await admin_service.list_leads(db, status_filter=status_filter)
+    clean_search = search.strip() if search and search.strip() else None
+    lead_page = await admin_service.list_leads_page(
+        db,
+        status_filter=status_filter,
+        search=clean_search,
+        page=page,
+    )
+    base_query = urlencode(_lead_query_params(status_filter, clean_search))
     ctx = _base_context(request, session, active_nav="leads")
     ctx.update(
         {
-            "leads": leads,
+            "leads": lead_page.items,
+            "lead_page": lead_page,
             "status_filter": status_filter,
+            "search": clean_search,
+            "base_query": base_query,
+            "export_url": "/admin/leads/export.csv" + (f"?{base_query}" if base_query else ""),
             "valid_statuses": sorted(admin_service.VALID_LEAD_STATUSES),
+            "status_labels": admin_service.LEAD_STATUS_LABELS,
         }
     )
     return templates.TemplateResponse(request=request, name="admin/leads.html", context=ctx)
+
+
+@router.get("/leads/export.csv")
+async def leads_export(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _session: Annotated[AdminSessionData, Depends(require_admin)],
+    status_filter: Annotated[str | None, Query(alias="status")] = None,
+    search: Annotated[str | None, Query(alias="q", max_length=120)] = None,
+) -> Response:
+    clean_search = search.strip() if search and search.strip() else None
+    leads = await admin_service.list_leads(
+        db,
+        status_filter=status_filter,
+        search=clean_search,
+    )
+    csv_body = "\ufeff" + build_leads_csv(leads)
+    return Response(
+        content=csv_body.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{leads_csv_filename()}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/leads/{lead_id}", response_class=HTMLResponse)
+async def lead_detail(
+    lead_id: uuid.UUID,
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    session: Annotated[AdminSessionData, Depends(require_admin)],
+) -> HTMLResponse:
+    lead = await admin_service.get_lead_with_details(db, lead_id)
+    if lead is None:
+        raise HTTPException(status_code=404, detail="Лід не знайдено.")
+    ctx = _base_context(request, session, active_nav="leads")
+    ctx.update(
+        {
+            "lead": lead,
+            "valid_statuses": sorted(admin_service.VALID_LEAD_STATUSES),
+            "status_labels": admin_service.LEAD_STATUS_LABELS,
+            "note_max_length": admin_service.LEAD_NOTE_MAX_LENGTH,
+        }
+    )
+    return templates.TemplateResponse(request=request, name="admin/lead_detail.html", context=ctx)
+
+
+@router.post("/leads/{lead_id}/notes")
+async def lead_add_note(
+    lead_id: uuid.UUID,
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    session: Annotated[AdminSessionData, Depends(require_admin)],
+    body: Annotated[str, Form()],
+    csrf_token: Annotated[str | None, Form()] = None,
+) -> Response:
+    await _assert_csrf(request, session, csrf_token)
+    try:
+        activity = await admin_service.add_lead_note(
+            db,
+            lead_id=lead_id,
+            body=body,
+            author_email=session.email,
+        )
+    except admin_service.AdminServiceError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if _is_htmx_or_json(request):
+        return JSONResponse({"id": str(activity.id), "kind": activity.kind})
+    return RedirectResponse(url=f"/admin/leads/{lead_id}", status_code=303)
 
 
 @router.patch("/leads/{lead_id}")
@@ -902,15 +1012,24 @@ async def leads_update_status(
     session: Annotated[AdminSessionData, Depends(require_admin)],
     new_status: Annotated[str, Form(alias="status")],
     csrf_token: Annotated[str | None, Form()] = None,
+    redirect_to: Annotated[str | None, Form()] = None,
 ) -> Response:
     await _assert_csrf(request, session, csrf_token)
     try:
-        lead = await admin_service.update_lead_status(db, lead_id, new_status)
+        lead = await admin_service.update_lead_status(
+            db,
+            lead_id,
+            new_status,
+            author_email=session.email,
+        )
     except admin_service.AdminServiceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if _is_htmx_or_json(request):
         return JSONResponse({"id": str(lead.id), "status": lead.status})
-    return RedirectResponse(url="/admin/leads", status_code=303)
+    return RedirectResponse(
+        url=_safe_redirect_target(redirect_to, "/admin/leads"),
+        status_code=303,
+    )
 
 
 # --- AI Draft Generator (Phase 4 / SPEC-006) ---

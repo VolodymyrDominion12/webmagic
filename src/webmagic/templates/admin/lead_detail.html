@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %}
+{% block title %}Лід: {{ lead.client_name }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="/admin/leads">← До списку лідів</a>
+    <h1>{{ lead.client_name }}</h1>
+    <small style="color: var(--a-muted);">
+      Створено {{ lead.created_at.strftime('%d.%m.%Y %H:%M') }} ·
+      <span class="badge badge-lead-{{ lead.status }}">{{ status_labels.get(lead.status, lead.status) }}</span>
+    </small>
+  </div>
+</div>
+
+<div class="lead-grid">
+  <div>
+    <div class="panel">
+      <h2 class="panel-title">Контакт і запит</h2>
+      <dl class="kv">
+        <dt>Клієнт</dt>
+        <dd>{{ lead.client_name }}</dd>
+        <dt>Контакт</dt>
+        <dd>{{ lead.contact }} ({{ lead.contact_channel }})</dd>
+        <dt>Сайт</dt>
+        <dd>{{ lead.site_url or '—' }}</dd>
+        <dt>Пакет</dt>
+        <dd>{{ lead.selected_package or '—' }}</dd>
+        <dt>Джерело</dt>
+        <dd>
+          {% if lead.source_page_id %}
+          <a href="/admin/pages/{{ lead.source_page_id }}"><code>/{{ lead.source_slug or '' }}</code></a>
+          {% else %}
+          <code>/{{ lead.source_slug or '' }}</code>
+          {% endif %}
+        </dd>
+        <dt>Опис болю</dt>
+        <dd class="pre-wrap">{{ lead.problem_description or '—' }}</dd>
+      </dl>
+    </div>
+
+    {% if lead.audit_run %}
+    {% set audit = lead.audit_run %}
+    <div class="panel">
+      <h2 class="panel-title">
+        Експрес-аудит
+        {% if audit.health_score is not none %}
+        <span class="badge {% if audit.health_score >= 75 %}badge-published{% elif audit.health_score >= 50 %}badge-draft{% else %}badge-lead-spam{% endif %}">
+          {{ audit.health_score }} / 100
+        </span>
+        {% endif %}
+      </h2>
+      <dl class="kv">
+        <dt>Запит</dt>
+        <dd><code>{{ audit.target_url }}</code></dd>
+        <dt>Фінальний URL</dt>
+        <dd><code>{{ audit.checks_json.get('final_url', audit.target_url) }}</code></dd>
+        <dt>HTTP / TTFB</dt>
+        <dd>{{ audit.http_status or '—' }} · {{ audit.ttfb_ms if audit.ttfb_ms is not none else '—' }} мс</dd>
+        <dt>SSL</dt>
+        <dd>
+          {% if audit.checks_json.get('ssl_ok') %}
+          OK{% if audit.checks_json.get('ssl_days_left') is not none %} · залишилось {{ audit.checks_json.get('ssl_days_left') }} дн.{% endif %}
+          {% else %}
+          Проблема з сертифікатом
+          {% endif %}
+        </dd>
+        {% set missing_headers = audit.checks_json.get('missing_security_headers') or [] %}
+        {% if missing_headers %}
+        <dt>Немає заголовків</dt>
+        <dd><code>{{ missing_headers | join(', ') }}</code></dd>
+        {% endif %}
+      </dl>
+      {% set positives = audit.checks_json.get('positives') or [] %}
+      {% if positives %}
+      <h3 class="sub-title">Що вже добре працює</h3>
+      <ul class="plain-list">
+        {% for item in positives %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% set recommendations = audit.checks_json.get('recommendations') or [] %}
+      {% if recommendations %}
+      <h3 class="sub-title">Рекомендації</h3>
+      <ul class="plain-list">
+        {% for item in recommendations %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="panel">
+      <h2 class="panel-title">Нотатки та історія</h2>
+      <form action="/admin/leads/{{ lead.id }}/notes" method="post" class="note-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="lead-note-body">Нова нотатка</label>
+          <textarea
+            id="lead-note-body"
+            class="input"
+            name="body"
+            rows="3"
+            maxlength="{{ note_max_length }}"
+            required
+            placeholder="Що домовились, наступний крок, результат дзвінка..."
+          ></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Додати нотатку</button>
+      </form>
+
+      <ol class="timeline">
+        {% for activity in lead.activities|reverse %}
+        <li class="timeline-item">
+          <div class="timeline-meta">
+            {{ activity.created_at.strftime('%d.%m.%Y %H:%M') }}
+            {% if activity.author_email %} · {{ activity.author_email }}{% endif %}
+          </div>
+          {% if activity.kind == 'note' %}
+          <div class="timeline-body pre-wrap">{{ activity.body }}</div>
+          {% else %}
+          <div class="timeline-body">
+            Статус:
+            <span class="badge badge-lead-{{ activity.old_status }}">{{ status_labels.get(activity.old_status, activity.old_status) }}</span>
+            →
+            <span class="badge badge-lead-{{ activity.new_status }}">{{ status_labels.get(activity.new_status, activity.new_status) }}</span>
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+        <li class="timeline-item timeline-created">
+          <div class="timeline-meta">{{ lead.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+          <div class="timeline-body">Лід створено з публічної форми на <code>/{{ lead.source_slug or '' }}</code>.</div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <aside>
+    <div class="panel">
+      <h2 class="panel-title">Статус</h2>
+      <form action="/admin/leads/{{ lead.id }}/status" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="redirect_to" value="/admin/leads/{{ lead.id }}">
+        <div class="field">
+          <label for="lead-status">Поточний етап роботи</label>
+          <select id="lead-status" name="status">
+            {% for st in valid_statuses %}
+            <option value="{{ st }}" {% if lead.status == st %}selected{% endif %}>{{ status_labels.get(st, st) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width: 100%; justify-content: center;">Змінити статус</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Контекст заявки</h2>
+      <dl class="kv">
+        <dt>Telegram</dt>
+        <dd>
+          {% if lead.telegram_notified_at %}
+          Надіслано {{ lead.telegram_notified_at.strftime('%d.%m.%Y %H:%M') }}
+          {% else %}
+          Не надіслано
+          {% endif %}
+        </dd>
+      </dl>
+      {% if lead.utm_json %}
+      <h3 class="sub-title">Атрибуція</h3>
+      <dl class="kv kv-compact">
+        {% for key, value in lead.utm_json.items() %}
+        <dt>{{ key }}</dt>
+        <dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      {% else %}
+      <p class="muted">UTM-міток немає (прямий перехід).</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

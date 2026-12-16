@@ -4,9 +4,10 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy.sql.elements import ColumnElement
 
 from webmagic.core.redis import page_cache
 from webmagic.core.security import verify_password
@@ -15,6 +16,7 @@ from webmagic.domain.blocks import get_block_definition, validate_block_content
 from webmagic.domain.models import (
     AdminUser,
     Lead,
+    LeadActivity,
     Page,
     PageBlock,
     Redirect,
@@ -24,6 +26,17 @@ from webmagic.domain.schemas import PageCreateSchema
 from webmagic.services.pages import resolve_page_blocks
 
 VALID_LEAD_STATUSES = {"new", "contacted", "in_progress", "won", "lost", "spam"}
+LEAD_STATUS_LABELS = {
+    "new": "Новий",
+    "contacted": "На зв'язку",
+    "in_progress": "В роботі",
+    "won": "Успішно",
+    "lost": "Втрачено",
+    "spam": "Спам",
+}
+LEADS_PAGE_SIZE = 25
+LEAD_NOTE_MAX_LENGTH = 2000
+LEAD_SEARCH_MAX_TERMS = 5
 
 
 class AdminServiceError(ValueError):
@@ -44,8 +57,19 @@ class DashboardStats:
     draft_pages: int
     total_leads: int
     new_leads: int
+    in_progress_leads: int
+    won_leads: int
     reusable_components: int
     active_redirects: int
+
+
+@dataclass(frozen=True)
+class LeadPage:
+    items: list[Lead]
+    total: int
+    page: int
+    page_size: int
+    pages: int
 
 
 async def authenticate_admin(
@@ -75,10 +99,12 @@ async def get_dashboard_stats(db: AsyncSession) -> DashboardStats:
     draft_pages = int(
         (await db.execute(select(func.count(Page.id)).where(Page.status == "draft"))).scalar_one()
     )
-    total_leads = int((await db.execute(select(func.count(Lead.id)))).scalar_one())
-    new_leads = int(
-        (await db.execute(select(func.count(Lead.id)).where(Lead.status == "new"))).scalar_one()
-    )
+    lead_counts: dict[str, int] = {
+        str(status): int(count)
+        for status, count in (
+            await db.execute(select(Lead.status, func.count(Lead.id)).group_by(Lead.status))
+        ).all()
+    }
     components = int((await db.execute(select(func.count(ReusableComponent.id)))).scalar_one())
     redirects = int(
         (
@@ -89,8 +115,10 @@ async def get_dashboard_stats(db: AsyncSession) -> DashboardStats:
         total_pages=total_pages,
         published_pages=published_pages,
         draft_pages=draft_pages,
-        total_leads=total_leads,
-        new_leads=new_leads,
+        total_leads=sum(lead_counts.values()),
+        new_leads=lead_counts.get("new", 0),
+        in_progress_leads=lead_counts.get("contacted", 0) + lead_counts.get("in_progress", 0),
+        won_leads=lead_counts.get("won", 0),
         reusable_components=components,
         active_redirects=redirects,
     )
@@ -515,24 +543,134 @@ async def delete_redirect(db: AsyncSession, redirect_id: uuid.UUID) -> None:
 # --- Leads ---
 
 
-async def list_leads(db: AsyncSession, status_filter: str | None = None) -> list[Lead]:
-    stmt = select(Lead).order_by(Lead.created_at.desc())
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _lead_conditions(status_filter: str | None, search: str | None) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = []
     if status_filter and status_filter in VALID_LEAD_STATUSES:
-        stmt = stmt.where(Lead.status == status_filter)
+        conditions.append(Lead.status == status_filter)
+
+    terms = (search or "").strip().split()[:LEAD_SEARCH_MAX_TERMS]
+    for term in terms:
+        pattern = f"%{_escape_like(term)}%"
+        conditions.append(
+            or_(
+                Lead.client_name.ilike(pattern, escape="\\"),
+                Lead.contact.ilike(pattern, escape="\\"),
+                Lead.site_url.ilike(pattern, escape="\\"),
+                Lead.source_slug.ilike(pattern, escape="\\"),
+                Lead.problem_description.ilike(pattern, escape="\\"),
+                Lead.selected_package.ilike(pattern, escape="\\"),
+            )
+        )
+    return conditions
+
+
+async def list_leads(
+    db: AsyncSession,
+    status_filter: str | None = None,
+    search: str | None = None,
+) -> list[Lead]:
+    stmt = (
+        select(Lead)
+        .options(selectinload(Lead.audit_run))
+        .order_by(Lead.created_at.desc(), Lead.id.desc())
+    )
+    conditions = _lead_conditions(status_filter, search)
+    if conditions:
+        stmt = stmt.where(*conditions)
     return list((await db.execute(stmt)).scalars().all())
+
+
+async def list_leads_page(
+    db: AsyncSession,
+    status_filter: str | None = None,
+    search: str | None = None,
+    page: int = 1,
+    page_size: int = LEADS_PAGE_SIZE,
+) -> LeadPage:
+    conditions = _lead_conditions(status_filter, search)
+
+    count_stmt = select(func.count(Lead.id))
+    if conditions:
+        count_stmt = count_stmt.where(*conditions)
+    total = int((await db.execute(count_stmt)).scalar_one())
+
+    pages = max(1, (total + page_size - 1) // page_size)
+    stmt = (
+        select(Lead)
+        .options(selectinload(Lead.audit_run))
+        .order_by(Lead.created_at.desc(), Lead.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    if conditions:
+        stmt = stmt.where(*conditions)
+    items = list((await db.execute(stmt)).scalars().all())
+    return LeadPage(items=items, total=total, page=page, page_size=page_size, pages=pages)
+
+
+async def get_lead_with_details(db: AsyncSession, lead_id: uuid.UUID) -> Lead | None:
+    stmt = (
+        select(Lead)
+        .where(Lead.id == lead_id)
+        .options(selectinload(Lead.activities), selectinload(Lead.audit_run))
+    )
+    return (await db.execute(stmt)).scalar_one_or_none()
+
+
+async def add_lead_note(
+    db: AsyncSession,
+    lead_id: uuid.UUID,
+    body: str,
+    author_email: str | None,
+) -> LeadActivity:
+    text = body.strip()
+    if not text:
+        raise AdminServiceError("Нотатка не може бути порожньою.")
+    if len(text) > LEAD_NOTE_MAX_LENGTH:
+        raise AdminServiceError(f"Нотатка задовга: максимум {LEAD_NOTE_MAX_LENGTH} символів.")
+    lead = await db.get(Lead, lead_id)
+    if lead is None:
+        raise AdminServiceError("Лід не знайдено.")
+
+    activity = LeadActivity(
+        lead_id=lead.id,
+        kind="note",
+        body=text,
+        author_email=author_email,
+    )
+    db.add(activity)
+    await db.commit()
+    await db.refresh(activity)
+    return activity
 
 
 async def update_lead_status(
     db: AsyncSession,
     lead_id: uuid.UUID,
     new_status: str,
+    author_email: str | None = None,
 ) -> Lead:
     if new_status not in VALID_LEAD_STATUSES:
         raise AdminServiceError(f"Невідомий статус ліда: {new_status!r}")
     lead = await db.get(Lead, lead_id)
     if lead is None:
         raise AdminServiceError("Лід не знайдено.")
-    lead.status = new_status
+    old_status = lead.status
+    if old_status != new_status:
+        lead.status = new_status
+        db.add(
+            LeadActivity(
+                lead_id=lead.id,
+                kind="status_change",
+                old_status=old_status,
+                new_status=new_status,
+                author_email=author_email,
+            )
+        )
     await db.commit()
     await db.refresh(lead)
     return lead

@@ -14,9 +14,8 @@
 ## Карта етапів (Phases)
 
 ```
-Phase 0 (Specs & Scaffold) ──► Phase 1 (Core SSR & SEO Engine) ──► Phase 2 (Constructor & Admin)
-                                                                            │
-Phase 5 (Content & Launch) ◄── Phase 4 (AI Draft Generator) ◄── Phase 3 (Leads & URL Checker)
+Phase 0 (Specs) ──► Phase 1 (SSR & SEO) ──► Phase 2 (Constructor) ──► Phase 3 (Leads)
+      ──► Phase 4 (AI Drafts) ──► Phase 5 (Launch) ──► Phase 6 (Lead Workspace / CRM-lite)
 ```
 
 ---
@@ -104,7 +103,7 @@ Phase 5 (Content & Launch) ◄── Phase 4 (AI Draft Generator) ◄── Phas
 
 ---
 
-### Phase 5: Наповнення, деплой на `webmagic.tech` та запуск трафіку *(Готово до деплою на VPS)*
+### Phase 5: Наповнення, деплой на `webmagic.tech` та запуск трафіку *(Задеплоєно на VPS; залишились ручні SEO/GA4-кроки)*
 **Орієнтовний термін:** 5–7 днів
 
 - [x] Створення головної сторінки-хабу (`https://webmagic.tech/`) + 5 перших «грошових» лендінгів (у `services/seed_landings.py` та `services/seed.py`):
@@ -115,7 +114,24 @@ Phase 5 (Content & Launch) ◄── Phase 4 (AI Draft Generator) ◄── Phas
   5. `/stvorennya-sajtiv` — Швидкі SEO-сайти та AI-рішення для МСБ.
 - [x] Продакшен-конфігурація Docker Compose + Caddy (`docker-compose.prod.yml`, `docker/Caddyfile`, покрокова інструкція у `docs/deploy.md`).
 - [x] Скрипт автоматичних щоденних бекапів PostgreSQL (`docker/backup_postgres.sh` із ротацією 14 днів).
-- [ ] Деплой на VPS, налаштування DNS `webmagic.tech`, підключення Google Search Console / GA4 та відправка `sitemap.xml` (за чеклистом у `docs/deploy.md`).
+- [x] Деплой на VPS і налаштування DNS `webmagic.tech` (перевірено: HTTPS-сайт, `/health` і `/sitemap.xml` віддаються з продакшену).
+- [ ] Підключення Google Search Console / GA4 та відправка `sitemap.xml` (ручні дії за чеклистом у `docs/deploy.md`).
+
+---
+
+### Phase 6: Робоче місце для обробки лідів — CRM-lite *(Завершено)*
+**Орієнтовний термін:** 2–3 дні
+**Специфікація:** `007`
+
+- [x] Картка ліда `/admin/leads/{id}` із повним контекстом заявки: контакт, джерело, пакет, опис болю, UTM/`entry_cta`, статус Telegram-сповіщення.
+- [x] Результат експрес-аудиту в картці ліда (health score, TTFB, SSL, security-заголовки, рекомендації).
+- [x] Нотатки менеджера та автоматична історія змін статусу (`lead_activities`, міграція `0004`).
+- [x] Пошук по імені/контакті/сайті/slug/опису, фільтр за статусом і пагінація списку (25 на сторінку).
+- [x] Експорт відфільтрованих лідів у CSV (UTF-8 BOM, захист від formula injection, безпечне ім'я файлу).
+- [x] Лічильники «В роботі» та «Успішні угоди» на дашборді.
+- [x] Автотести: unit-тести CSV-експорту та інтеграційні тести картки/нотаток/історії/пошуку/експорту.
+
+**Критерій завершення:** Власник відкриває заявку з картки, бачить її контекст, додає нотатку й змінює статус зі збереженням історії, а список знаходиться пошуком і вивантажується в CSV.
 
 ---
 

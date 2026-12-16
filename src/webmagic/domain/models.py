@@ -184,6 +184,41 @@ class Lead(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
+    audit_run: Mapped["AuditRun | None"] = relationship()
+    activities: Mapped[list["LeadActivity"]] = relationship(
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        order_by="LeadActivity.created_at",
+    )
+
+
+class LeadActivity(Base):
+    __tablename__ = "lead_activities"
+    __table_args__ = (
+        Index("idx_lead_activities_lead_created", "lead_id", "created_at"),
+        CheckConstraint(
+            "kind IN ('note', 'status_change')",
+            name="ck_lead_activities_kind",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    lead_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("leads.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    old_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    new_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    author_email: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    lead: Mapped[Lead] = relationship(back_populates="activities")
+
 
 class Redirect(Base):
     __tablename__ = "redirects"

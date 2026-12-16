@@ -4,57 +4,120 @@
 {% block content %}
 <div class="page-head">
   <h1>Заявки клієнтів (Ліди)</h1>
-  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-    <a class="btn btn-sm {% if not status_filter %}btn-primary{% endif %}" href="/admin/leads">Усі</a>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a class="btn" href="{{ export_url }}">Експорт CSV</a>
+  </div>
+</div>
+
+<div class="panel">
+  <form class="lead-search" action="/admin/leads" method="get">
+    {% if status_filter %}
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    {% endif %}
+    <input
+      class="input"
+      type="search"
+      name="q"
+      value="{{ search or '' }}"
+      maxlength="120"
+      placeholder="Пошук: ім'я, контакт, сайт, slug, опис..."
+    >
+    <button class="btn btn-primary" type="submit">Знайти</button>
+    {% if search %}
+    <a class="btn" href="/admin/leads{% if status_filter %}?status={{ status_filter }}{% endif %}">Скинути</a>
+    {% endif %}
+  </form>
+  <div class="status-tabs">
+    <a class="btn btn-sm {% if not status_filter %}btn-primary{% endif %}" href="/admin/leads{% if search %}?q={{ search|urlencode }}{% endif %}">Усі</a>
     {% for st in valid_statuses %}
-    <a class="btn btn-sm {% if status_filter == st %}btn-primary{% endif %}" href="/admin/leads?status={{ st }}">{{ st }}</a>
+    <a
+      class="btn btn-sm {% if status_filter == st %}btn-primary{% endif %}"
+      href="/admin/leads?status={{ st }}{% if search %}&q={{ search|urlencode }}{% endif %}"
+    >{{ status_labels.get(st, st) }}</a>
     {% endfor %}
   </div>
 </div>
 
 <div class="panel">
-  {% if not leads %}
-  <p style="color: var(--a-muted);">Заявок поки що немає.</p>
+  <p class="list-summary">
+    Знайдено: <strong>{{ lead_page.total }}</strong>
+    {% if search %} · пошук «{{ search }}»{% endif %}
+    {% if status_filter %} · статус «{{ status_labels.get(status_filter, status_filter) }}»{% endif %}
+  </p>
+  {% if not lead_page.items %}
+  <p style="color: var(--a-muted);">
+    {% if search or status_filter %}
+    За цим фільтром нічого не знайдено. <a href="/admin/leads">Показати всі заявки</a>.
+    {% else %}
+    Заявок поки що немає.
+    {% endif %}
+  </p>
   {% else %}
-  <table class="tbl">
-    <thead>
-      <tr>
-        <th>Клієнт</th>
-        <th>Контакт / Сайт</th>
-        <th>Джерело</th>
-        <th>Опис</th>
-        <th>Статус</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for lead in leads %}
-      <tr>
-        <td><strong>{{ lead.client_name }}</strong></td>
-        <td>
-          {{ lead.contact }} ({{ lead.contact_channel }})<br>
-          {% if lead.site_url %}<small>{{ lead.site_url }}</small>{% endif %}
-        </td>
-        <td>
-          <code>/{{ lead.source_slug or '' }}</code>
-          {% if lead.utm_json and lead.utm_json.get("entry_cta") %}<br><small>Кнопка: {{ lead.utm_json["entry_cta"] }}</small>{% endif %}
-          {% if lead.selected_package %}<br><small>Пакет: {{ lead.selected_package }}</small>{% endif %}
-        </td>
-        <td>{{ lead.problem_description or '—' }}</td>
-        <td>
-          <form action="/admin/leads/{{ lead.id }}/status" method="post" style="display:flex; gap:6px;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <select name="status" style="width: auto;">
-              {% for st in valid_statuses %}
-              <option value="{{ st }}" {% if lead.status == st %}selected{% endif %}>{{ st }}</option>
-              {% endfor %}
-            </select>
-            <button class="btn btn-sm" type="submit">OK</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Клієнт</th>
+          <th>Контакт / Сайт</th>
+          <th>Джерело</th>
+          <th>Опис</th>
+          <th>Статус</th>
+          <th>Створено</th>
+          <th>Дії</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in lead_page.items %}
+        <tr>
+          <td><a href="/admin/leads/{{ lead.id }}"><strong>{{ lead.client_name }}</strong></a></td>
+          <td>
+            {{ lead.contact }} ({{ lead.contact_channel }})
+            {% if lead.site_url %}<br><small>{{ lead.site_url }}</small>{% endif %}
+            {% if lead.audit_run and lead.audit_run.health_score is not none %}
+            <br><small>Аудит: {{ lead.audit_run.health_score }}/100</small>
+            {% endif %}
+          </td>
+          <td>
+            <code>/{{ lead.source_slug or '' }}</code>
+            {% if lead.utm_json and lead.utm_json.get("entry_cta") %}<br><small>Кнопка: {{ lead.utm_json["entry_cta"] }}</small>{% endif %}
+            {% if lead.selected_package %}<br><small>Пакет: {{ lead.selected_package }}</small>{% endif %}
+          </td>
+          <td>{{ lead.problem_description or '—' }}</td>
+          <td>
+            <form action="/admin/leads/{{ lead.id }}/status" method="post" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input
+                type="hidden"
+                name="redirect_to"
+                value="/admin/leads?page={{ lead_page.page }}{% if base_query %}&{{ base_query }}{% endif %}"
+              >
+              <select name="status" aria-label="Статус ліда">
+                {% for st in valid_statuses %}
+                <option value="{{ st }}" {% if lead.status == st %}selected{% endif %}>{{ status_labels.get(st, st) }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm" type="submit">OK</button>
+            </form>
+          </td>
+          <td><small>{{ lead.created_at.strftime('%d.%m.%Y %H:%M') }}</small></td>
+          <td><a class="btn btn-sm" href="/admin/leads/{{ lead.id }}">Картка</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if lead_page.pages > 1 %}
+  <div class="pagination">
+    {% if lead_page.page > 1 %}
+    <a class="btn btn-sm" href="/admin/leads?page={{ lead_page.page - 1 }}{% if base_query %}&{{ base_query }}{% endif %}">← Новіші</a>
+    {% endif %}
+    <span>Сторінка {{ lead_page.page }} з {{ lead_page.pages }}</span>
+    {% if lead_page.page < lead_page.pages %}
+    <a class="btn btn-sm" href="/admin/leads?page={{ lead_page.page + 1 }}{% if base_query %}&{{ base_query }}{% endif %}">Старіші →</a>
+    {% endif %}
+  </div>
   {% endif %}
 </div>
 {% endblock %}

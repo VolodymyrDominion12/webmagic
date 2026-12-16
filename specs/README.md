@@ -23,5 +23,6 @@
 | [004](004-api-and-admin.spec.md) | Маршрути, адмін-конструктор, ліди та AI-чернетки | Phase 2–4 | `IMPLEMENTED` |
 | [005](005-url-checker-lead-magnet.spec.md) | Лід-магніт «Експрес-діагностика URL» (SSRF-safe) та воронка заявок | Phase 3 | `IMPLEMENTED` |
 | [006](006-ai-draft-generator.spec.md) | AI-асистент генерації чернеток лендінгів у конструкторі | Phase 4 | `IMPLEMENTED` |
+| [007](007-lead-workspace.spec.md) | Робоче місце для обробки лідів: нотатки, історія, пошук, експорт | Phase 6 | `IMPLEMENTED` |
 
 Для створення нової специфікації скопіюйте [`SPEC_TEMPLATE.md`](SPEC_TEMPLATE.md).
